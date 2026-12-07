@@ -3283,7 +3283,7 @@ function pkEnsureRoot(title='个人知识空间'){
  pkSyncShell(title);
 }
 function pkSafety(){return `<div class="pk-safety" role="note">${ficon('shield')}<span><b>安全提示：</b>仅记录非涉密工作内容，个人材料仅本人可见</span></div>`}
-function pkHomeEntryButtonHtml(){return `<button type="button" class="pk-home-entry" onclick="openPersonalKnowledge()"><span class="pk-home-entry-top"><i class="pk-home-icon" aria-hidden="true">${ficon('brain')}</i><span class="pk-home-entry-title"><strong>个人知识空间</strong><span>仅本人可见</span></span><i class="pk-home-entry-go" aria-hidden="true">›</i></span><p>集中管理个人材料，随时记录和查找工作知识</p><span class="pk-home-types">${ficon('spark')}文字 · 语音 · 已有材料</span></button>`}
+function pkHomeEntryButtonHtml(){return `<button type="button" class="pk-home-entry" onclick="openPersonalKnowledge()"><span class="pk-home-entry-top"><i class="pk-home-icon" aria-hidden="true">${ficon('brain')}</i><span class="pk-home-entry-title"><strong>个人知识空间</strong><span>仅本人可见</span></span><i class="pk-home-entry-go" aria-hidden="true">›</i></span><p>集中管理个人材料，随时记录和查找工作知识</p><span class="pk-home-types">${ficon('spark')}文字 · 已有材料</span></button>`}
 function pkHomeEntryHtml(){return `<section class="fusion-block">${pkHomeEntryButtonHtml()}</section>`}
 const pkRenderHomeBase=renderHome;
 renderHome=function(){pkRenderHomeBase();const body=document.querySelector('#page-home .fusion-body');if(body&&!body.querySelector('.pk-home-entry'))body.insertAdjacentHTML('beforeend',pkHomeEntryHtml())};
@@ -3648,12 +3648,12 @@ body.v4-dark{--bg:#101923;--card:#182431;--ink:#EEF4F9;--ink-2:#B7C4D1;--ink-3:#
 #fusionLayer.pk-layer:has(.doc-reader-v4) #pkRoot,
 #fusionLayer.pk-layer:has(.doc-reader-v4) #assistantRoot{flex:1;display:flex;flex-direction:column;min-height:100%}
 #fusionLayer.pk-layer .doc-reader-v4{flex:1;display:flex;flex-direction:column;margin:0;padding-bottom:0;min-height:0;background:transparent;overflow-y:auto}
-#fusionLayer.pk-layer .doc-page-v4{flex:0 0 auto;position:relative;width:100%;margin:auto 0;height:78%;min-height:0;overflow-y:auto;padding:16px 15px 30px;border-radius:12px}
+#fusionLayer.pk-layer .doc-page-v4{flex:0 0 auto;position:relative;width:100%;margin:auto 0;height:95%;min-height:0;overflow-y:auto;padding:16px 15px 30px;border-radius:12px}
 #fusionLayer.pk-layer .doc-page-v4 .doc-page-number{position:absolute;left:0;right:0;bottom:8px;text-align:center;font-size:11px;color:#8C97A6}
-#fusionLayer.pk-layer .doc-page-v4 h1.official-title{font-size:14.5px!important;line-height:1.38!important;margin:0 0 3px!important}
+#fusionLayer.pk-layer .doc-page-v4 h1.official-title{font-size:15px!important;line-height:1.38!important;margin:0 0 3px!important}
 #fusionLayer.pk-layer .doc-page-v4 h2{font-size:14.5px;line-height:1.4;margin-bottom:8px}
-#fusionLayer.pk-layer .doc-page-v4 h3{font-size:13px;line-height:1.4;margin:7px 0 3px;color:#172334}
-#fusionLayer.pk-layer .doc-page-v4 p{font-size:12px;line-height:1.54;text-indent:2em;margin-bottom:4px;color:#27364B}
+#fusionLayer.pk-layer .doc-page-v4 h3{font-size:13.5px;line-height:1.4;margin:8px 0 4px;color:#172334}
+#fusionLayer.pk-layer .doc-page-v4 p{font-size:12px;line-height:1.52;text-indent:2em;margin-bottom:4px;color:#27364B}
 #fusionLayer.pk-layer .doc-evidence-nav{position:sticky;bottom:0;left:auto;right:auto;margin:10px 0 0;border-radius:12px;flex:none;z-index:6}
 #fusionLayer.pk-layer .doc-evidence-nav button{font-size:14px;font-weight:600}
 #fusionLayer.pk-layer .doc-evidence-nav span{font-size:13px;font-weight:600;color:#475B75}
