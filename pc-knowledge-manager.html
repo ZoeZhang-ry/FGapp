@@ -1,0 +1,1216 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>深圳市发展改革委 · 个人知识空间（PC端材料管理）</title>
+<style>
+  :root {
+    --primary: #1552A3;
+    --primary-hover: #0F4085;
+    --primary-soft: #E8F1FD;
+    --bg: #F4F7FC;
+    --surface: #FFFFFF;
+    --border: #E2E9F3;
+    --border-strong: #CBD8EA;
+    --ink: #172334;
+    --ink-2: #4A5568;
+    --muted: #6E7E95;
+    --green: #1E7B4F;
+    --green-soft: #EAF6F0;
+    --red: #C93030;
+    --red-soft: #FDF0EF;
+    --orange: #BA4F2B;
+    --orange-soft: #FFF0EA;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  [hidden] { display: none !important; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.5;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+  /* 顶栏 */
+  .topbar {
+    height: 60px;
+    background: linear-gradient(135deg, #123B75 0%, #1552A3 65%, #2B6BC2 100%);
+    color: #fff;
+    padding: 0 28px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    box-shadow: 0 2px 10px rgba(18, 59, 117, 0.18);
+    position: sticky;
+    top: 0;
+    z-index: 20;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .brand-logo {
+    width: 34px;
+    height: 34px;
+    border-radius: 9px;
+    background: rgba(255, 255, 255, 0.18);
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 16px;
+  }
+  .brand-text h1 { font-size: 16px; font-weight: 700; letter-spacing: 0.3px; }
+  .brand-text span { font-size: 12px; opacity: 0.85; display: block; }
+  .topbar-right {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    font-size: 13px;
+  }
+  .scope-pill {
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.15);
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    font-size: 12px;
+  }
+  .back-app-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 13px;
+    border-radius: 8px;
+    background: rgba(255, 255, 255, 0.94);
+    color: var(--primary);
+    font-size: 13px;
+    font-weight: 650;
+    text-decoration: none;
+    box-shadow: 0 2px 8px rgba(10, 30, 70, 0.16);
+    transition: all 0.15s ease;
+  }
+  .back-app-btn:hover { background: #fff; transform: translateY(-1px); }
+  .user-chip {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 600;
+  }
+  .user-avatar {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: #fff;
+    color: var(--primary);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    font-weight: 700;
+  }
+
+  /* 安全提示横幅 */
+  .safety-bar {
+    background: #FFF9EE;
+    border-bottom: 1px solid #F2DFC2;
+    color: #7D5116;
+    padding: 9px 28px;
+    font-size: 13px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .safety-bar strong { font-weight: 650; }
+  .sync-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--green);
+    background: var(--green-soft);
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+  }
+
+  /* 主体两栏 */
+  .workspace {
+    flex: 1;
+    max-width: 1320px;
+    width: 100%;
+    margin: 22px auto;
+    padding: 0 24px 36px;
+    display: grid;
+    grid-template-columns: 240px minmax(0, 1fr);
+    gap: 20px;
+    align-items: start;
+  }
+
+  /* 左侧分类栏 */
+  .sidebar {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 16px 12px;
+    box-shadow: 0 4px 14px rgba(23, 35, 52, 0.04);
+  }
+  .sidebar-title {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--muted);
+    padding: 0 10px 10px;
+    letter-spacing: 0.4px;
+  }
+  .cat-list { display: flex; flex-direction: column; gap: 4px; }
+  .cat-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 12px;
+    border: 0;
+    border-radius: 10px;
+    background: transparent;
+    color: var(--ink-2);
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    text-align: left;
+    transition: all 0.15s ease;
+  }
+  .cat-item:hover { background: #F5F8FD; color: var(--primary); }
+  .cat-item.active {
+    background: var(--primary-soft);
+    color: var(--primary);
+    font-weight: 700;
+  }
+  .cat-count {
+    font-size: 12px;
+    padding: 1px 8px;
+    border-radius: 999px;
+    background: #EDF2F8;
+    color: var(--muted);
+  }
+  .cat-item.active .cat-count {
+    background: var(--primary);
+    color: #fff;
+  }
+  .sidebar-note {
+    margin-top: 16px;
+    padding: 12px;
+    border-radius: 10px;
+    background: #F6F9FE;
+    border: 1px solid var(--border);
+    font-size: 12px;
+    color: var(--muted);
+    line-height: 1.55;
+  }
+  .sidebar-note b { color: var(--primary); display: block; margin-bottom: 4px; }
+
+  /* 右侧主区 */
+  .main-col { display: flex; flex-direction: column; gap: 16px; }
+
+  /* 上传卡片 */
+  .upload-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 18px 20px;
+    box-shadow: 0 4px 14px rgba(23, 35, 52, 0.04);
+  }
+  .upload-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+  }
+  .upload-head h2 { font-size: 16px; font-weight: 700; }
+  .upload-head span { font-size: 12.5px; color: var(--muted); }
+  .upload-controls {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 210px 140px;
+    gap: 12px;
+    align-items: stretch;
+  }
+  .dropzone {
+    border: 1.5px dashed #AFC8E8;
+    border-radius: 10px;
+    background: #F8FBFF;
+    padding: 12px 16px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .dropzone:hover, .dropzone.drag {
+    border-color: var(--primary);
+    background: #EFF5FE;
+  }
+  .dropzone-icon {
+    width: 38px;
+    height: 38px;
+    border-radius: 9px;
+    background: var(--primary-soft);
+    color: var(--primary);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+  }
+  .dropzone-text b { display: block; font-size: 13.5px; color: var(--ink); }
+  .dropzone-text small { display: block; font-size: 12px; color: var(--muted); }
+  .select-box {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 4px;
+  }
+  .select-box label { font-size: 12px; color: var(--muted); font-weight: 600; }
+  .select-box select {
+    height: 40px;
+    border: 1px solid var(--border-strong);
+    border-radius: 9px;
+    padding: 0 10px;
+    font-size: 13.5px;
+    color: var(--ink);
+    background: #fff;
+    outline: none;
+  }
+  .select-box select:focus { border-color: var(--primary); }
+  .btn-primary {
+    border: 0;
+    border-radius: 10px;
+    background: var(--primary);
+    color: #fff;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    transition: background 0.15s ease;
+  }
+  .btn-primary:hover { background: var(--primary-hover); }
+  .btn-primary:disabled { opacity: 0.45; cursor: not-allowed; }
+  .btn-ghost {
+    border: 1px solid var(--border-strong);
+    border-radius: 9px;
+    background: #fff;
+    color: var(--ink-2);
+    font-size: 13px;
+    padding: 0 12px;
+    height: 36px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .btn-ghost:hover { border-color: var(--primary); color: var(--primary); }
+
+  /* 列表卡片 */
+  .table-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    box-shadow: 0 4px 14px rgba(23, 35, 52, 0.04);
+    overflow: hidden;
+  }
+  .toolbar {
+    padding: 14px 20px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .toolbar-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex: 1;
+    min-width: 260px;
+  }
+  .search-input {
+    width: 280px;
+    max-width: 100%;
+    height: 36px;
+    border: 1px solid var(--border-strong);
+    border-radius: 9px;
+    padding: 0 12px;
+    font-size: 13.5px;
+    outline: none;
+  }
+  .search-input:focus { border-color: var(--primary); }
+  .format-select {
+    height: 36px;
+    border: 1px solid var(--border-strong);
+    border-radius: 9px;
+    padding: 0 10px;
+    font-size: 13px;
+    background: #fff;
+  }
+  .toolbar-right { display: flex; align-items: center; gap: 8px; }
+
+  .table-scroll { width: 100%; overflow-x: auto; }
+  table { width: 100%; min-width: 860px; border-collapse: collapse; font-size: 13.5px; }
+  thead th {
+    background: #F7FAFE;
+    color: var(--muted);
+    font-weight: 600;
+    font-size: 12.5px;
+    text-align: left;
+    padding: 11px 14px;
+    border-bottom: 1px solid var(--border);
+    white-space: nowrap;
+  }
+  tbody td {
+    padding: 13px 16px;
+    border-bottom: 1px solid #EEF3F9;
+    vertical-align: middle;
+  }
+  tbody tr:hover { background: #FAFBFD; }
+  tbody tr:last-child td { border-bottom: 0; }
+  .file-cell { display: flex; align-items: center; gap: 11px; }
+  .type-badge {
+    width: 38px;
+    height: 38px;
+    border-radius: 8px;
+    background: var(--primary-soft);
+    color: var(--primary);
+    font-size: 11px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+  }
+  .type-badge.ofd { background: var(--orange-soft); color: var(--orange); }
+  .file-name { font-weight: 600; color: var(--ink); word-break: break-all; }
+  .file-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .cat-select-inline {
+    height: 32px;
+    border: 1px solid var(--border-strong);
+    border-radius: 7px;
+    padding: 0 8px;
+    font-size: 13px;
+    color: var(--primary);
+    background: #F8FBFF;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .row-actions { display: flex; align-items: center; gap: 6px; white-space: nowrap; flex-wrap: nowrap; }
+  .act-link {
+    border: 0;
+    background: none;
+    color: var(--primary);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    padding: 4px 6px;
+    border-radius: 6px;
+    white-space: nowrap;
+  }
+  .act-link:hover { background: var(--primary-soft); }
+  .act-link.danger { color: var(--red); }
+  .act-link.danger:hover { background: var(--red-soft); }
+  .empty-state {
+    padding: 46px 20px;
+    text-align: center;
+    color: var(--muted);
+    font-size: 14px;
+  }
+
+  /* 弹窗预览 */
+  .modal-mask {
+    position: fixed;
+    inset: 0;
+    background: rgba(16, 30, 54, 0.45);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 50;
+    padding: 20px;
+  }
+  .modal-mask[hidden] { display: none; }
+  .modal-card {
+    background: #fff;
+    border-radius: 14px;
+    width: 680px;
+    max-width: 100%;
+    max-height: 84vh;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 20px 50px rgba(15, 35, 68, 0.24);
+    overflow: hidden;
+  }
+  .modal-head {
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .modal-head h3 { font-size: 16px; color: var(--ink); }
+  .modal-body {
+    padding: 20px;
+    overflow-y: auto;
+    font-size: 14px;
+    line-height: 1.75;
+    color: var(--ink-2);
+  }
+  .modal-meta {
+    background: #F4F8FD;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 14px;
+    margin-bottom: 16px;
+    font-size: 13px;
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+  }
+  .toast {
+    position: fixed;
+    bottom: 26px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(23, 35, 52, 0.92);
+    color: #fff;
+    padding: 9px 18px;
+    border-radius: 999px;
+    font-size: 13px;
+    z-index: 80;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease;
+  }
+  .toast.show { opacity: 1; }
+  @media (max-width: 900px) {
+    .workspace { grid-template-columns: 1fr; }
+    .upload-controls { grid-template-columns: 1fr; }
+  }
+
+  .modal-card.wide { width: 820px; }
+  .pc-reader-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 20px;
+    background: #F7FAFE;
+    border-bottom: 1px solid var(--border);
+    font-size: 13px;
+    color: var(--ink-2);
+  }
+  .pc-pager { display: flex; align-items: center; gap: 10px; }
+  .pc-a4-sheet {
+    background: #fff;
+    border: 1px solid #DCE5F2;
+    border-radius: 6px;
+    box-shadow: 0 4px 16px rgba(23, 35, 52, 0.07);
+    padding: 36px 44px 48px;
+    min-height: 540px;
+    position: relative;
+    color: #172334;
+  }
+  .pc-a4-sheet h1 { font-size: 20px; line-height: 1.5; text-align: center; margin-bottom: 6px; }
+  .pc-a4-docno { text-align: center; font-size: 13px; color: var(--muted); margin-bottom: 18px; }
+  .pc-a4-sheet h2 { font-size: 18px; text-align: center; margin-bottom: 18px; }
+  .pc-a4-sheet h3 { font-size: 15px; font-weight: 700; margin: 16px 0 8px; color: #172334; }
+  .pc-a4-sheet p { font-size: 14.5px; line-height: 1.9; text-indent: 2em; margin-bottom: 10px; color: #27364B; }
+  .pc-a4-sheet p.no-indent { text-indent: 0; font-weight: 500; }
+  .pc-a4-sign { text-align: right; text-indent: 0 !important; margin-top: 28px !important; font-weight: 600; line-height: 1.8; }
+  .pc-a4-pagenum { position: absolute; left: 0; right: 0; bottom: 16px; text-align: center; font-size: 12px; color: #8C97A6; }
+
+  .src-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .src-badge.personal { background: var(--green-soft); color: var(--green); }
+  .src-badge.public { background: #EEF3FA; color: #3B5578; }
+  .cat-readonly {
+    display: inline-block;
+    padding: 3px 9px;
+    border-radius: 6px;
+    background: #F4F7FB;
+    color: var(--ink-2);
+    font-size: 12.5px;
+    font-weight: 500;
+  }
+  .act-link:disabled { color: #B0BCCB; cursor: not-allowed; }
+  .act-link:disabled:hover { background: transparent; }
+  .table-pager {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 20px;
+    border-top: 1px solid var(--border);
+    background: #FAFCFF;
+    font-size: 13px;
+    color: var(--muted);
+  }
+  .table-pager-btns { display: flex; align-items: center; gap: 10px; }
+
+  /* 顶部页面切换（个人上传 vs 公共知识库语料独立页） */
+  .page-tabs-wrap {
+    max-width: 1320px;
+    width: 100%;
+    margin: 18px auto 0;
+    padding: 0 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .page-tabs {
+    display: inline-flex;
+    background: #E7EEF8;
+    padding: 4px;
+    border-radius: 12px;
+    gap: 4px;
+  }
+  .page-tab {
+    border: 0;
+    background: transparent;
+    color: var(--ink-2);
+    font-size: 14px;
+    font-weight: 600;
+    padding: 9px 18px;
+    border-radius: 9px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    transition: all 0.15s ease;
+  }
+  .page-tab:hover { color: var(--primary); }
+  .page-tab.active {
+    background: #fff;
+    color: var(--primary);
+    box-shadow: 0 2px 8px rgba(21, 82, 163, 0.12);
+  }
+  .page-tab-count {
+    font-size: 12px;
+    padding: 1px 8px;
+    border-radius: 999px;
+    background: rgba(21, 82, 163, 0.1);
+    color: var(--primary);
+  }
+  .page-tab.active .page-tab-count {
+    background: var(--primary);
+    color: #fff;
+  }
+  .public-banner {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--primary);
+    border-radius: 14px;
+    padding: 16px 20px;
+    box-shadow: 0 4px 14px rgba(23, 35, 52, 0.04);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  .public-banner h2 { font-size: 16px; font-weight: 700; color: var(--ink); margin-bottom: 4px; }
+  .public-banner p { font-size: 13px; color: var(--muted); }
+  .public-readonly-pill {
+    padding: 5px 12px;
+    border-radius: 999px;
+    background: #EEF3FA;
+    color: #3B5578;
+    font-size: 12.5px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <div class="brand-logo">知</div>
+    <div class="brand-text">
+      <h1>个人知识空间 · PC端材料管理</h1>
+      <span>深圳市发展改革委移动办公配套服务（演示原型）</span>
+    </div>
+  </div>
+  <div class="topbar-right">
+    <a href="index.html" target="_blank" rel="noopener noreferrer" class="back-app-btn" title="返回移动办公APP端演示">📱 回看APP端</a>
+    <span class="scope-pill">仅本人可见 · 授权独立隔离</span>
+    <div class="user-chip"><div class="user-avatar">测</div><span>投资处 · 测试用户</span></div>
+  </div>
+</header>
+
+<div class="safety-bar">
+  <div><strong>安全提示：</strong>仅限上传、分类及管理非涉密工作材料；此处变更的个人上传材料与移动端「已有材料」口径一致。</div>
+  <span class="sync-badge">● 已连接本地演示存储</span>
+</div>
+
+<div class="page-tabs-wrap">
+  <div class="page-tabs" role="tablist" aria-label="材料空间切换">
+    <button type="button" role="tab" id="tabPersonal" class="page-tab active" onclick="setPageTab('personal')">
+      个人上传材料 <span class="page-tab-count" id="tabPersonalCount">0</span>
+    </button>
+    <button type="button" role="tab" id="tabPublic" class="page-tab" onclick="setPageTab('public')">
+      公共知识库语料 <span class="page-tab-count" id="tabPublicCount">0</span>
+    </button>
+  </div>
+</div>
+
+<main class="workspace">
+  <aside class="sidebar">
+    <div class="sidebar-title">材料分类目录</div>
+    <div class="cat-list" id="catList"></div>
+    <div class="sidebar-note">
+      <b>PC端与移动端分工</b>
+      「个人上传材料」支持在 PC 端上传、删除与调整分类；「公共知识库语料」为独立只读页面，展示来源并支持分页与原文预览。
+    </div>
+  </aside>
+
+  <section class="main-col">
+    <div class="upload-card" id="uploadCard">
+      <div class="upload-head">
+        <h2>上传个人材料</h2>
+        <span>支持 PDF、DOCX、OFD 格式（演示环境模拟入库，不上传真实网络）</span>
+      </div>
+      <div class="upload-controls">
+        <div class="dropzone" id="dropzone" onclick="document.getElementById('fileInput').click()">
+          <input type="file" id="fileInput" accept=".pdf,.docx,.doc,.ofd" hidden>
+          <div class="dropzone-icon">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+          </div>
+          <div class="dropzone-text">
+            <b id="selectedFileName">点击选择本地文件，或拖拽文件到此处</b>
+            <small id="selectedFileMeta">也可直接点击右侧「确认上传入库」快速体验</small>
+          </div>
+        </div>
+        <div class="select-box">
+          <label for="uploadCat">归属分类</label>
+          <select id="uploadCat">
+            <option value="公文">公文</option>
+            <option value="调研报告">调研报告</option>
+            <option value="项目预研">项目预研</option>
+            <option value="课题成果">课题成果</option>
+            <option value="规划文件">规划文件</option>
+          </select>
+        </div>
+        <button type="button" class="btn-primary" id="uploadBtn">确认上传入库</button>
+      </div>
+    </div>
+
+    <div class="public-banner" id="publicBanner" hidden>
+      <div>
+        <h2>公共知识库语料（独立只读页）</h2>
+        <p>由委内及各业务处室统一归集维护，展示来源与归属分类，支持按分类检索、分页浏览与原文预览，不支持删除或修改分类；下载权限由后台统一配置，当前配置为不可下载。</p>
+      </div>
+      <span class="public-readonly-pill">只读语料 · 后台控制下载</span>
+    </div>
+
+    <div class="table-card">
+      <div class="toolbar">
+        <div class="toolbar-left">
+          <input type="text" class="search-input" id="searchInput" placeholder="搜索材料名称关键词…">
+          <select class="format-select" id="formatSelect">
+            <option value="all">全部格式</option>
+            <option value="PDF">PDF</option>
+            <option value="DOCX">DOCX</option>
+            <option value="OFD">OFD</option>
+          </select>
+        </div>
+        <div class="toolbar-right">
+          <button type="button" class="btn-ghost" id="batchDelBtn" disabled>批量删除 (<span id="selCount">0</span>)</button>
+          <button type="button" class="btn-ghost" id="resetBtn">恢复默认样例</button>
+        </div>
+      </div>
+      <div class="table-scroll">
+      <table>
+        <thead>
+          <tr>
+            <th id="checkAllTh" style="width:42px"><input type="checkbox" id="checkAll" aria-label="全选"></th>
+            <th style="min-width:260px">材料名称</th>
+            <th style="width:170px">来源</th>
+            <th style="width:115px">所属分类</th>
+            <th style="width:85px">大小</th>
+            <th style="width:105px">更新时间</th>
+            <th style="width:205px">操作</th>
+          </tr>
+        </thead>
+        <tbody id="tableBody"></tbody>
+      </table>
+      </div>
+      <div class="table-pager" id="tablePager"></div>
+    </div>
+  </section>
+</main>
+
+<div class="modal-mask" id="previewModal" hidden>
+  <div class="modal-card wide">
+    <div class="modal-head">
+      <h3 id="modalTitle">材料预览</h3>
+      <button type="button" class="btn-ghost" onclick="closePreview()">关闭</button>
+    </div>
+    <div class="pc-reader-bar" id="modalReaderBar" hidden></div><div class="modal-body" id="modalBody" style="background:#EDF2F8"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const FGNY_FULL_DOC = [{"pageNo":1,"isFirst":true,"docTitle":"国家发展改革委 国家能源局关于促进电网高质量发展的指导意见","docNo":"发改能源〔2025〕1710 号","to":"各省、自治区、直辖市、新疆生产建设兵团发展改革委、能源局，国家能源局各派出机构，有关中央企业：","intro":"电网作为连接电力生产和消费的枢纽平台，是加快构建新型电力系统的核心环节。为适应能源绿色低碳转型需要，支撑新能源大规模高比例发展，保障大电网运行安全和电力可靠供应，服务建设全国统一电力市场，满足人民群众高质量用电需求，现就促进电网高质量发展提出如下意见。","blocks":[{"type":"sec","id":"doc-fgny-sec-1","title":"一、总体要求"},{"type":"p","text":"以习近平新时代中国特色社会主义思想为指导，深入贯彻党的二十大和二十届历次全会精神，完整、准确、全面贯彻新发展理念，落实“四个革命、一个合作”能源安全新战略，深入贯彻能源法，充分发挥新型举国体制优势，坚持“统一规划建设、协调运行控制、贯通安全治理、创新技术管理”，加快建设主配微协同的新型电网平台，健全电网自然垄断业务监管机制，为推进中国式现代化提供坚强电力支撑。"},{"type":"p","text":"到 2030 年，主干电网和配电网为重要基础、智能微电网为有益补充的新型电网平台初步建成，主配微网形成界面清晰、功能完善、运行智能、互动高效的有机整体。电网资源优化配置能力有效增强，“西电东送”规模超过 4.2 亿千瓦，新增省间电力互济能力 4000 万千瓦左右，支撑新能源"}]},{"pageNo":2,"blocks":[{"type":"p","text":"发电量占比达到 30%左右，接纳分布式新能源能力达到 9 亿千瓦，支撑充电基础设施超过 4000 万台，公共电网的基础作用充分发挥，智能微电网多元化发展，电力系统保持稳定运行，服务民生用电更加有力。"},{"type":"p","text":"到 2035 年，主干电网、配电网和智能微电网发展充分协同，贯通各级电网的安全治理机制更加完善，电网设施全寿命周期智能化、数字化水平明显提升，有效支撑新型电力系统安全稳定运行和各类并网主体健康发展，支撑实现国家自主贡献目标，为基本实现社会主义现代化提供坚强电力保障。"},{"type":"sec","id":"doc-fgny-sec-2","title":"二、明确新型电网平台功能定位"},{"type":"item","id":"doc-fgny-item-1","lead":"（一）强化新型电力系统枢纽平台作用。","text":"主动适应新能源高渗透率电力系统安全稳定、新能源高效消纳、电力体制改革需求，支撑全国统一电力市场建设，构建安全可靠、柔性可控、灵活高效、智慧融合的新型电网平台，加强主干电网、配电网与智能微电网多层级协同规划建设和调控运行，充分发挥各类电源作用，实现电力系统综合平衡，促进电能量广域自由流动。"},{"type":"item","id":"doc-fgny-item-2","lead":"（二）夯实电网公共基础设施属性定位。","text":"坚持“人民电业为人民”的核心理念和服务宗旨，在高质量发展中保障和改善民生，提高电力普遍服务水平，满足人民群众多元用电需求。提升电网对各类并网主体公平开放水平，优化并网接入技术标准和管理流程，服务分布式能源、源网荷储一体化、绿电直连、虚拟电厂等电力新业态健康发展。"}]},{"pageNo":3,"blocks":[{"type":"sec","id":"doc-fgny-sec-3","title":"三、加强各级电网统一规划建设"},{"type":"item","id":"doc-fgny-item-3","lead":"（三）优化主配微网协同发展格局。","text":"坚持统一规划，一体推进主干电网、配电网和智能微电网发展。主干电网筑牢电力安全保障根本，夯实全国统一电力市场物理基础，支撑清洁能源资源广域调配。配电网与主干电网充分耦合，承载多元化源荷开放接入、双向互动，支撑分布式新能源合理发展，全面增强供电保障能力。智能微电网作为具有自平衡和自调节能力的电力新业态载体，支持多元主体接入，融入终端用户绿色用能场景，促进新能源就近开发、就地消纳，提升偏远地区和电网末端供电可靠水平。"},{"type":"item","id":"doc-fgny-item-4","lead":"（四）有序推进跨省跨区输电通道规划建设。","text":"坚持全国“一盘棋”，以需求为导向，科学优化全国电力流向，服务“沙戈荒”、水风光等清洁能源基地开发外送消纳。确保大电网安全，全力破解廊道制约因素，保持输电通道合理规划建设节奏。结合电力市场价格信号，提升输电效率和经济性，稳步提高清洁能源输送占比。推动具备条件的存量输电通道改造升级。"},{"type":"item","id":"doc-fgny-item-5","lead":"（五）优化提升电网主干网架结构。","text":"坚持以六大区域同步电网为主体的全国联网格局，推动电网交直流、送受端协调发展。加强区域间、省间电网联络和互济能力，支撑错峰互济，促进备用容量和可调节资源共享。分层分区优化特（超）高压交流网架，探索验证局部直流组网灵活布局。统筹规划建设海上输电网络，因地制宜探索海陆一体规划建设模式。持续推进边疆地区电网建设，稳步推动跨境电力互联互通合作。"}]},{"pageNo":4,"blocks":[{"type":"item","id":"doc-fgny-item-6","lead":"（六）加快构建新型配电系统。","text":"落实新型城镇化、乡村振兴战略要求，适度超前规划变配电设施布局，差异化提高局部规划设计和灾害防控标准。推进配电网柔性化、智能化、数字化转型，实现配电网从传统无源单向辐射网络向有源双向交互系统转变，支持建设分布式独立储能和电网替代型储能，提升配电网与各类并网电力新业态的交互水平。完善增量配电网发展政策。"},{"type":"item","id":"doc-fgny-item-7","lead":"（七）因地制宜规划建设智能微电网。","text":"兼顾效率和公平，以“自平衡、自调节、自安全”为目标，充分考虑用户多样化用能需求，加强智能微电网对多能源品种资源配置功能。提升智能微电网内部源网荷储各要素智能化调控能力和运行匹配度，逐步提升新能源自发自用比例。支持智能微电网在平等承担经济、社会和安全责任的前提下，实现灵活并网和离网运行。"},{"type":"item","id":"doc-fgny-item-8","lead":"（八）加大电网投资力度。","text":"落实国家重大战略部署，适度超前、不过度超前开展电网投资建设，加大存量电网改造升级力度，保障新型电力系统建设。鼓励符合条件的民间资本参与电网投资建设。优化电网企业投资经营考核管理机制。"},{"type":"sec","id":"doc-fgny-sec-4","title":"四、构建新型电力调度体系"},{"type":"item","id":"doc-fgny-item-9","lead":"（九）加强电力调度顶层设计。","text":"坚持统一调度、分级管理。遵循电力系统高比例新能源和电力电子化发展规律，加快构建网源运行协调、安全主动防御、资源市场配置、数智技术赋能的新型电力调度体系，增强电力调度灵活性和适应性，与电力市场运行高效衔接。"}]},{"pageNo":5,"blocks":[{"type":"item","id":"doc-fgny-item-10","lead":"（十）完善电力调度管理体系。","text":"构建适应多种电网形态、多元调度对象、多种业态模式的调度机制，推动电网调控模式由以主干电网为主，向主配微网协同转变。建立适应电力市场的电网调度运行机制。探索“沙戈荒”、水风光、电力新业态等协同运行控制新模式。"},{"type":"item","id":"doc-fgny-item-11","lead":"（十一）增强电网调控运行能力。","text":"建设综合智能感知、集中分析决策、分布监视控制、云边高效协同的电力调度控制系统。优化调度生产组织模式，提升电网实时调控和安全稳定水平。积极推进分布式新能源、新型储能等新型并网主体调控能力建设，实现多元海量资源协同优化调度。强化市（地）、县（配）调人员力量和支撑体系。"},{"type":"sec","id":"doc-fgny-sec-5","title":"五、增强电网安全治理能力"},{"type":"item","id":"doc-fgny-item-12","lead":"（十二）完善电网安全协同治理格局。","text":"压实源网荷储全环节电力安全责任，科学界定电网与各类并网主体的责任边界。严格执行电力系统安全稳定导则，优化“三道防线”。严格监测考核电源调频、调压等涉网性能，加强系统无功支撑能力建设。加强用户侧涉网管理，增强用户涉网安全意识。健全电力行业技术监督体系，积极培育电力行业技术服务市场，完善涉网技术监督机制。"},{"type":"item","id":"doc-fgny-item-13","lead":"（十三）强化电网安全风险辨识与管控能力。","text":"充分借鉴吸取国际大停电事故教训，按照“全面评估、先降后控、动态管理”原则，建立覆盖主配微网全要素的电网安全风险防控机制。深化研究新型电力系统动态特性和故障演化机理。"}]},{"pageNo":6,"blocks":[{"type":"p","text":"加强电网运行监测预警和预防控制，强化电力网络安全防御。建立健全电网数据安全管理制度，持续提高电网数据安全保护水平。"},{"type":"item","id":"doc-fgny-item-14","lead":"（十四）加强电网应急能力建设。","text":"构建“政企协同、内外联动、多元保障”的电力应急体系，加强煤炭、天然气等一次能源和电力应急的协同互动，全面增强电力应急处置能力。制定极端状态下电网保底供电方案，提升电网应对自然灾害和重点地区、重点部位、重要用户的供电保障能力，优化完善电网黑启动措施。完善大面积停电事件应急预案，定期开展应急演练。"},{"type":"sec","id":"doc-fgny-sec-6","title":"六、促进新质生产力赋能电网发展"},{"type":"item","id":"doc-fgny-item-15","lead":"（十五）加强电网关键技术攻关。","text":"依托智能电网重大专项等国家科技重大专项，推动新型电网平台先进技术研发应用。研究突破新型电力系统稳定分析和控制关键技术，攻关主配微网协同规划与运行调度技术。面向“沙戈荒”、水风光、高海拔、深远海等应用场景，攻关大容量柔性直流、新能源孤岛送出、低频输电等关键技术，试点 100%新能源大基地远距离外送。研发应用大容量断路器、超长距离交直流 GIL 等高性能电力装备，加快构网型技术工程验证与推广应用。"},{"type":"item","id":"doc-fgny-item-16","lead":"（十六）推动人工智能技术和数字化技术赋能电网发展。","text":"推进数字技术和数据要素融入电网业务，推动人工智能技术在电网规划建设、设备管理、调控运行、供电服务、安全防御等方面深度应用。结合量子通信、物联感知、5G-A/6G 等先进技术发展，拓展电网领域应用场景。促进网络基础设施与电网融合发展。"}]},{"pageNo":7,"blocks":[{"type":"item","id":"doc-fgny-item-17","lead":"（十七）强化电网技术标准引领。","text":"构建新型电网平台标准体系，加强前沿技术领域标准布局，围绕电网重大科技创新同步开展关键技术标准制定。完善电力系统安全稳定、电网智能化调度技术标准，建立构网型技术、新业态涉网及调控技术标准体系架构。"},{"type":"sec","id":"doc-fgny-sec-7","title":"七、推进电网全方位服务民生保障"},{"type":"item","id":"doc-fgny-item-18","lead":"（十八）提升城乡电力服务保障能力。","text":"破解民生用电堵点卡点，积极开展城中村、城镇老旧小区供电设施规范化改造，强化非直供电小区供电保障。加快补齐农村配电网短板，实现供电可靠性和电压合格率稳步提升。加强煤改电配套电网建设改造及供电保障，支撑北方地区清洁取暖持续稳定运行。引导分布式电源与城乡电网协调布局，提升电网对分布式新能源的接纳、配置和调控能力，强化分布式新能源对民生改善的促进作用。"},{"type":"item","id":"doc-fgny-item-19","lead":"（十九）支撑高质量充电基础设施体系建设。","text":"推动车、桩（站）、网融合发展，科学衔接充电设施布局和配电网建设改造，支撑大功率充电设施有序建设。优化充电桩报装接电流程，推动新建住宅充电设施配建达标，提升存量居住小区和农村地区居民建桩条件。有序推广智能充放电设施，逐步扩大车网互动应用范围，提高电网与充放电行为的友好交互能力。"},{"type":"item","id":"doc-fgny-item-20","lead":"（二十）优化用电营商环境。","text":"全面打造现代化用电营商环境，进一步巩固提升“三零”服务，拓展低压办电“零投资”范围至 160 千瓦及以下各类民营经济组织。规范实施“三省”服务，主动精准对接用户用电报装需求，探索全过程数智办电服务。研究建立一地受理、多地协同机制，推动跨省用电业务高效通办。加强电能质量管理。进一步提升 95598 供电服务热线服务质效，高质量满足人民群众办电用电诉求。"}]},{"pageNo":8,"blocks":[{"type":"sec","id":"doc-fgny-sec-8","title":"八、强化电网监督管理"},{"type":"item","id":"doc-fgny-item-21","lead":"（二十一）优化电网规划管理机制。","text":"完善电网规划管理体系，统筹优化跨省跨区输电通道和主干网架，常态化滚动开展电力系统设计，指导地方科学编制配电网规划。做好电力规划与国土空间等规划充分衔接。严肃规划执行，加强电力规划实施监测和监管，适时开展项目优化调整。"},{"type":"item","id":"doc-fgny-item-22","lead":"（二十二）加强不同电网经营主体的统筹协调。","text":"国家统一规划布局跨电网企业经营区电网工程，提升跨经营区电力输送与互济能力。相关电网企业按照一个主体原则，协商明确建设运营主体和合作方式。持续推动地方小电网加强配电设施建设，逐步理顺与大电网融合发展机制。"},{"type":"item","id":"doc-fgny-item-23","lead":"（二十三）完善输配电价监管规则。","text":"适应新型电力系统建设需要，对以输送清洁能源电量或联网功能为主的工程，探索实行两部制或单一容量制电价；对新能源就近消纳等新业态，实行单一容量制电价。研究建立电网企业准许收入清算制度。完善输配电成本监审办法，夯实定价基础。"},{"type":"item","id":"doc-fgny-item-24","lead":"（二十四）加强电网自然垄断业务监管。","text":"健全输配电环节独立运营监管机制，加强对电网企业落实许可管理制度、公平开放及并网服务质量的常态化监管，深化对电力调度机构和电力交易中心的穿透式监管。对电网企业开展垄断性业务和竞争性业务的范围进行监管，防止自然垄断环节向上下游竞争性环节延伸。加强电网企业代理购电业务监管，有序推动工商业用户全部进入电力市场。持续开展电网投资成效评价，提升电网利用效率。充分发挥 12398 能源监管热线作用，加强供电服务监管。"}]},{"pageNo":9,"blocks":[{"type":"item","id":"doc-fgny-item-25","lead":"（二十五）提升电网安全监管效能。","text":"完善电网安全监管权责清单，加强电网安全风险管控全过程闭环监管，督促各方落实电力系统重大风险管控措施和治理建议。推动以安全信用为核心的新型监管机制应用，严格电网安全事故调查。加强新型并网主体涉网安全监管。"},{"type":"sec","id":"doc-fgny-sec-9","title":"九、组织保障"},{"type":"item","id":"doc-fgny-item-26","lead":"（二十六）压实各方责任。","text":"国家发展改革委、国家能源局统筹推进电网高质量发展工作。国家能源局派出机构履行属地监管职责，发现重大问题及时报告。地方主管部门履行属地责任，制定具体工作举措并推动实施。电网企业履行主体责任，细化落实各项政策措施。各类并网主体积极参与，共同保障电力可靠供应与电网安全运行。"},{"type":"item","id":"doc-fgny-item-27","lead":"（二十七）强化要素保障。","text":"建立电网重点项目建设央地协调机制，协调推动站址廊道资源保障。统筹利用好现有资金渠道，支持边远地区、脱贫地区、革命老区农村电网建设，以及输配电设备更新和技术改造。探索推行并联审批、告知承诺制等审批模式，促进电网项目加快落地。"}]},{"pageNo":10,"isLast":true,"blocks":[{"type":"item","id":"doc-fgny-item-28","lead":"（二十八）营造发展氛围。","text":"加快推动涉及电网相关法律法规修订工作。引导企业积极参与新型电网平台建设，及时总结电网高质量发展的先进做法、成功经验、典型模式并加以推广。结合新型电力系统建设试点，推进新型电网平台新技术新模式试点应用。"}],"sign":"国家发展改革委<br>国 家 能 源 局<br>2025 年 12 月 26 日"}];
+const PK_PREVIEW_DOCS={
+ 'policy-pdf':{pages:[
+  [['一、总体导向','围绕新一代信息技术、高端装备、新能源、生物医药等重点领域，梯次培育具有国际竞争力的战略性新兴产业集群。'],['二、重大项目支撑','建立市区联动的要素保障与协调服务机制，对符合条件的重点产业项目统筹推进资金、用地与配套衔接。']],
+  [['三、工作机制','各牵头处室按职责建立年度任务台账，定期汇总项目建设进展、投资完成情况及需协调事项。'],['四、支持与管理','专项资金支持严格执行现行管理办法，具体申报指南、认定条件与评审程序以正式配套文件为准。']]
+ ]},
+ 'project-docx':{pages:[
+  [['一、调研概况','围绕重点片区在建及储备重大项目开展要素保障专题摸排，梳理用地审批、管线迁改、施工许可与资金衔接情况。'],['二、突出问题','部分跨区域线性工程在前期规划选址与涉铁涉水手续衔接上耗时较长，需建立并联预审与节点预警清单。']],
+  [['三、工作建议','建议按“一项目一清单”明确责任单位与时间节点，区分处室协调事项与需提请市级层面统筹协调事项。'],['四、后续安排','结合月度调度更新问题销号台账，确保调研结论与项目推进计划同口径衔接。']]
+ ]},
+ 'research-pdf':{pages:[
+  [['一、研究背景','针对政府投资与社会投资重大项目谋划、前期论证、建设实施、竣工后评价全链条协同需求开展机制研究。'],['二、关键环节设计','提出谋划储备准入标准、前期工作成熟度分级评价指标及跨部门节点联席协调规则。']],
+  [['三、数字化协同','依托既有投资管理平台归集阶段性状态，避免多头重复填报，强化关键风险预警与人工复核闭环。'],['四、成果转化说明','本研究报告为课题验收成果材料，供业务工作参考，具体制度条款以正式印发文件为准。']]
+ ]},
+ 'plan-ofd':{pages:[
+  [['第一章 发展基础与形势','系统总结“十四五”时期经济社会发展成效，研判未来五年产业科技变革、区域协同与城市治理面临的新形势。'],['第二章 总体要求与主要目标','坚持高质量发展首要任务，统筹科技创新、现代产业体系、基础设施布局与民生福祉提升。']],
+  [['第三章 重大任务与项目支撑','围绕规划重点方向谋划一批战略性、基础性、引领性重大工程项目，强化规划目标与年度计划衔接落实。'],['版式说明','当前为OFD规划文件移动阅读仿真预览，原件版式与签章核验以受控阅读服务为准。']]
+ ]},
+ 'official-ofd':{pages:[
+  [['一、印发事项','现将本年度重点工作协调推进有关要求印发各相关处室，请结合职责分工抓好组织实施与节点跟踪。'],['二、报送与复核要求','各承办处室应核准基础数据口径、材料来源及办理进展，经处室负责人复核后按程序报送。']],
+  [['三、协同保障','涉及多处室会办事项的，由主办处室牵头汇总会签意见，确保前后办理记录可追溯、依据可核查。'],['版式说明','当前为OFD正式公文仿真预览，保留公文结构示意，未执行电子签章验证。']]
+ ]}
+};
+const STORAGE_KEY = 'fgw-pc-knowledge-materials-v3';
+const CATS = ['全部', '公文', '调研报告', '项目预研', '课题成果', '规划文件'];
+const DEFAULT_FILES = [
+  { id: 'doc-fgny-2025-1710', kbCat: '公文', origin: 'personal', source: '个人上传', type: 'PDF', name: '国家发展改革委 国家能源局关于促进电网高质量发展的指导意见.pdf', size: '1.4 MB', updated: '2025-12-26', summary: '围绕主配微协同新型电网平台建设、各级电网统一规划建设、新型电力调度体系、安全治理、新质生产力赋能、民生保障及监督管理等9大方面提出28条指导意见。' },
+  { id: 'policy-pdf', kbCat: '公文', origin: 'public', source: '市政府公报 / 新OA公文库', type: 'PDF', name: '关于推动战略性新兴产业集群高质量发展的若干措施.pdf', size: '2.6 MB', updated: '今天 09:12', summary: '围绕新一代信息技术、高端装备、新能源、生物医药等重点领域，明确重点产业集群培育与市区联动要素保障机制。' },
+  { id: 'project-docx', kbCat: '调研报告', origin: 'public', source: '调研报告库（秘书处）', type: 'DOCX', name: '重大项目要素保障专题调研报告.docx', size: '4.8 MB', updated: '昨天 16:40', summary: '梳理重大项目前期手续、用地审批、管线迁改及施工许可衔接难点与分类协调建议。' },
+  { id: 'research-pdf', kbCat: '课题成果', origin: 'public', source: '课题成果库（老OA）', type: 'PDF', name: '重大项目全生命周期管理机制研究.pdf', size: '6.2 MB', updated: '08-21', summary: '系统研究重大项目谋划储备、前期论证、建设实施与后评价全周期协同机制及节点预警规则。' },
+  { id: 'plan-ofd', kbCat: '规划文件', origin: 'public', source: '规划文件库', type: 'OFD', name: '深圳市国民经济和社会发展第十五个五年规划纲要.ofd', size: '8.5 MB', updated: '08-12', summary: '明确未来五年经济社会发展总体要求、现代产业体系、重大基础设施与重点任务支撑。' },
+  { id: 'official-ofd', kbCat: '公文', origin: 'public', source: '新OA公文库', type: 'OFD', name: '深发改〔2026〕128号正式公文.ofd', size: '1.9 MB', updated: '07-28', summary: '明确本年度重点工作协调推进、数据口径复核及多处室会办衔接要求（本地仿真预览未验签）。' }
+];
+
+let state = {
+  files: loadFiles(),
+  activePage: 'personal',
+  activeCat: '全部',
+  search: '',
+  format: 'all',
+  page: 1,
+  pageSize: 5,
+  selected: new Set(),
+  pendingFile: null
+};
+
+function loadFiles() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed)) return parsed;
+    }
+  } catch (e) {}
+  return JSON.parse(JSON.stringify(DEFAULT_FILES));
+}
+
+function saveFiles() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state.files)); } catch (e) {}
+}
+
+function showToast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(window.__tTimer);
+  window.__tTimer = setTimeout(() => el.classList.remove('show'), 2200);
+}
+
+function esc(s) {
+  return String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
+function isPersonalFile(f) {
+  return f.origin === 'personal' || !!f.isUploaded;
+}
+
+function pageScopedFiles() {
+  return state.files.filter(f => state.activePage === 'personal' ? isPersonalFile(f) : !isPersonalFile(f));
+}
+
+function renderPageTabs() {
+  const isPersonalPage = state.activePage === 'personal';
+  const personalCount = state.files.filter(isPersonalFile).length;
+  const publicCount = state.files.length - personalCount;
+  document.getElementById('tabPersonalCount').textContent = personalCount;
+  document.getElementById('tabPublicCount').textContent = publicCount;
+  document.getElementById('tabPersonal').classList.toggle('active', isPersonalPage);
+  document.getElementById('tabPublic').classList.toggle('active', !isPersonalPage);
+  document.getElementById('tabPersonal').setAttribute('aria-selected', String(isPersonalPage));
+  document.getElementById('tabPublic').setAttribute('aria-selected', String(!isPersonalPage));
+  document.getElementById('uploadCard').hidden = !isPersonalPage;
+  document.getElementById('publicBanner').hidden = isPersonalPage;
+  document.getElementById('batchDelBtn').hidden = !isPersonalPage;
+  document.getElementById('checkAllTh').hidden = !isPersonalPage;
+}
+
+function renderSidebar() {
+  const box = document.getElementById('catList');
+  const scoped = pageScopedFiles();
+  box.innerHTML = CATS.map(c => {
+    const cnt = c === '全部' ? scoped.length : scoped.filter(f => f.kbCat === c).length;
+    return `<button type="button" class="cat-item ${state.activeCat === c ? 'active' : ''}" onclick="setCat('${c}')"><span>${c === '全部' ? '全部材料' : c}</span><span class="cat-count">${cnt}</span></button>`;
+  }).join('');
+}
+
+function filteredFiles() {
+  const q = state.search.trim().toLowerCase();
+  return pageScopedFiles().filter(f => {
+    if (state.activeCat !== '全部' && f.kbCat !== state.activeCat) return false;
+    if (state.format !== 'all' && f.type !== state.format) return false;
+    if (q && !`${f.name} ${f.kbCat} ${f.type} ${f.source || ''}`.toLowerCase().includes(q)) return false;
+    return true;
+  });
+}
+
+function renderTable() {
+  const isPersonalPage = state.activePage === 'personal';
+  const allFiltered = filteredFiles();
+  const totalPages = Math.max(1, Math.ceil(allFiltered.length / state.pageSize));
+  state.page = Math.max(1, Math.min(state.page, totalPages));
+  const list = allFiltered.slice((state.page - 1) * state.pageSize, state.page * state.pageSize);
+
+  const tbody = document.getElementById('tableBody');
+  const checkAll = document.getElementById('checkAll');
+  const personalInPage = isPersonalPage ? list.filter(isPersonalFile) : [];
+  checkAll.checked = personalInPage.length > 0 && personalInPage.every(f => state.selected.has(f.id));
+  checkAll.disabled = personalInPage.length === 0;
+  document.getElementById('selCount').textContent = state.selected.size;
+  document.getElementById('batchDelBtn').disabled = state.selected.size === 0;
+
+  if (!list.length) {
+    const emptyMsg = isPersonalPage
+      ? '当前分类下暂无个人上传材料，可在上方选择文件上传至该分类。'
+      : '当前分类或筛选条件下暂无公共知识库语料。';
+    tbody.innerHTML = `<tr><td colspan="${isPersonalPage ? 7 : 6}"><div class="empty-state">${emptyMsg}</div></td></tr>`;
+  } else {
+    tbody.innerHTML = list.map(f => {
+      const isPersonal = isPersonalFile(f);
+      const checked = state.selected.has(f.id) ? 'checked' : '';
+      const isOfd = f.type === 'OFD';
+      const catOpts = CATS.slice(1).map(c => `<option value="${c}" ${f.kbCat === c ? 'selected' : ''}>${c}</option>`).join('');
+      const srcBadge = isPersonal
+        ? `<span class="src-badge personal">个人上传</span>`
+        : `<span class="src-badge public">${esc(f.source || '公共知识库')}</span>`;
+      const catCell = isPersonal
+        ? `<select class="cat-select-inline" onchange="changeCategory('${f.id}', this.value)" aria-label="调整分类">${catOpts}</select>`
+        : `<span class="cat-readonly">${esc(f.kbCat)}</span>`;
+      const dlBtn = isPersonal
+        ? `<button type="button" class="act-link" onclick="downloadFile('${f.id}')">下载</button>`
+        : `<button type="button" class="act-link" disabled title="公共知识库文件下载权限由后台设置，当前演示环境不可下载">不可下载</button>`;
+      const delBtn = isPersonal
+        ? `<button type="button" class="act-link danger" onclick="deleteOne('${f.id}')">删除</button>`
+        : `<button type="button" class="act-link" disabled title="公共知识库语料不支持删除">不可删除</button>`;
+      const checkTd = isPersonalPage
+        ? `<td><input type="checkbox" ${checked} onchange="toggleSelect('${f.id}', this.checked)"></td>`
+        : '';
+
+      return `<tr>
+        ${checkTd}
+        <td>
+          <div class="file-cell">
+            <div class="type-badge ${isOfd ? 'ofd' : ''}">${esc(f.type)}</div>
+            <div>
+              <div class="file-name">${esc(f.name)}</div>
+              <div class="file-sub">${isPersonal ? 'PC端个人上传 · 仅本人可见' : (isOfd ? '公共知识库版式文件（只读）' : '公共知识库语料（只读）')}</div>
+            </div>
+          </div>
+        </td>
+        <td>${srcBadge}</td>
+        <td>${catCell}</td>
+        <td>${esc(f.size)}</td>
+        <td>${esc(f.updated)}</td>
+        <td>
+          <div class="row-actions">
+            <button type="button" class="act-link" onclick="openPreview('${f.id}')">预览</button>
+            ${dlBtn}
+            ${delBtn}
+          </div>
+        </td>
+      </tr>`;
+    }).join('');
+  }
+
+  const pager = document.getElementById('tablePager');
+  pager.innerHTML = `
+    <div>共 <strong>${allFiltered.length}</strong> 条${isPersonalPage ? '个人上传材料' : '公共知识库语料'} · 每页 ${state.pageSize} 条${isPersonalPage ? '' : '（只读 · 不可删除）'}</div>
+    <div class="table-pager-btns">
+      <button type="button" class="btn-ghost" onclick="setPage(-1)" ${state.page <= 1 ? 'disabled' : ''}>‹ 上一页</button>
+      <span>第 <strong>${state.page}</strong> / ${totalPages} 页</span>
+      <button type="button" class="btn-ghost" onclick="setPage(1)" ${state.page >= totalPages ? 'disabled' : ''}>下一页 ›</button>
+    </div>
+  `;
+}
+
+function render() {
+  renderPageTabs();
+  renderSidebar();
+  renderTable();
+}
+
+window.setPageTab = function(tab) {
+  if (state.activePage === tab) return;
+  state.activePage = tab;
+  state.activeCat = '全部';
+  state.page = 1;
+  state.selected.clear();
+  render();
+};
+
+window.setPage = function(delta) {
+  state.page += delta;
+  renderTable();
+};
+
+window.setCat = function(c) {
+  state.activeCat = c;
+  state.page = 1;
+  if (c !== '全部') document.getElementById('uploadCat').value = c;
+  render();
+};
+
+window.toggleSelect = function(id, on) {
+  if (on) state.selected.add(id);
+  else state.selected.delete(id);
+  renderTable();
+};
+
+window.changeCategory = function(id, newCat) {
+  const f = state.files.find(x => x.id === id);
+  if (!f || (f.origin !== 'personal' && !f.isUploaded)) return;
+  f.kbCat = newCat;
+  saveFiles();
+  render();
+  showToast(`已将「${f.name.slice(0, 14)}…」调整至「${newCat}」`);
+};
+
+window.deleteOne = function(id) {
+  const f = state.files.find(x => x.id === id);
+  if (!f || (f.origin !== 'personal' && !f.isUploaded)) return;
+  if (!confirm(`确认删除个人上传材料「${f.name}」？删除后移动端「已有材料」同步移除。`)) return;
+  state.files = state.files.filter(x => x.id !== id);
+  state.selected.delete(id);
+  saveFiles();
+  render();
+  showToast('已删除个人上传材料');
+};
+
+window.openPreview = function(id, page = 1) {
+  const f = state.files.find(x => x.id === id);
+  if (!f) return;
+  const isPersonal = f.origin === 'personal' || f.isUploaded;
+  document.getElementById('modalTitle').textContent = f.name;
+  const bar = document.getElementById('modalReaderBar');
+  const body = document.getElementById('modalBody');
+  let total = 1, p = 1, sheetHtml = '';
+
+  if (id === 'doc-fgny-2025-1710') {
+    total = FGNY_FULL_DOC.length;
+    p = Math.max(1, Math.min(page, total));
+    const pg = FGNY_FULL_DOC[p - 1];
+    const head = pg.isFirst
+      ? `<h1>${esc(pg.docTitle)}</h1><div class="pc-a4-docno">${esc(pg.docNo)}</div><p class="no-indent">${esc(pg.to)}</p><p>${esc(pg.intro)}</p>`
+      : '';
+    const blocks = (pg.blocks || []).map(b => {
+      if (b.type === 'sec') return `<h3>${esc(b.title)}</h3>`;
+      if (b.type === 'item') return `<p><strong>${esc(b.lead)}</strong>${esc(b.text)}</p>`;
+      return `<p>${esc(b.text)}</p>`;
+    }).join('');
+    const sign = pg.sign ? `<p class="pc-a4-sign">${pg.sign}</p>` : '';
+    sheetHtml = head + blocks + sign;
+  } else {
+    const doc = PK_PREVIEW_DOCS[id] || {
+      pages: [[
+        ['一、材料概览', f.summary || '个人知识空间已收录该材料，归属分类为「' + f.kbCat + '」。'],
+        ['二、原文内容（演示占位）', '当前为 PC 端个人上传材料的原文分页预览演示，正式环境将对接文档解析服务呈现完整版式内容。']
+      ]]
+    };
+    total = doc.pages.length;
+    p = Math.max(1, Math.min(page, total));
+    const sections = doc.pages[p - 1] || doc.pages[0];
+    sheetHtml = `<h2>${esc(f.name.replace(/\.[^.]+$/, ''))}</h2>` + sections.map(([h, t]) => `<h3>${esc(h)}</h3><p>${esc(t)}</p>`).join('');
+  }
+
+  bar.hidden = false;
+  const previewDlBtn = isPersonal
+    ? `<button type="button" class="btn-ghost" onclick="downloadFile('${f.id}')">下载原文件</button>`
+    : `<button type="button" class="btn-ghost" disabled title="公共知识库文件下载权限由后台设置，当前不可下载">不可下载（后台控制）</button>`;
+  bar.innerHTML = `
+    <div>来源：<strong>${isPersonal ? '个人上传' : esc(f.source || '公共知识库')}</strong> · 分类：<strong>${esc(f.kbCat)}</strong> · 格式：${esc(f.type)}</div>
+    <div class="pc-pager">
+      ${previewDlBtn}
+      <button type="button" class="btn-ghost" onclick="openPreview('${f.id}', ${p - 1})" ${p === 1 ? 'disabled' : ''}>‹ 上一页</button>
+      <span>第 <strong>${p}</strong> / ${total} 页</span>
+      <button type="button" class="btn-ghost" onclick="openPreview('${f.id}', ${p + 1})" ${p === total ? 'disabled' : ''}>下一页 ›</button>
+    </div>
+  `;
+  body.innerHTML = `<div class="pc-a4-sheet">${sheetHtml}<div class="pc-a4-pagenum">— ${p} —</div></div>`;
+  body.scrollTop = 0;
+  document.getElementById('previewModal').hidden = false;
+};
+
+window.closePreview = function() {
+  document.getElementById('previewModal').hidden = true;
+};
+
+document.getElementById('searchInput').addEventListener('input', e => {
+  state.search = e.target.value;
+  state.page = 1;
+  renderTable();
+});
+
+document.getElementById('formatSelect').addEventListener('change', e => {
+  state.format = e.target.value;
+  state.page = 1;
+  renderTable();
+});
+
+document.getElementById('checkAll').addEventListener('change', e => {
+  const list = filteredFiles().slice((state.page - 1) * state.pageSize, state.page * state.pageSize).filter(isPersonalFile);
+  if (e.target.checked) list.forEach(f => state.selected.add(f.id));
+  else list.forEach(f => state.selected.delete(f.id));
+  renderTable();
+});
+
+document.getElementById('batchDelBtn').addEventListener('click', () => {
+  if (!state.selected.size || !confirm(`确认批量删除选中的 ${state.selected.size} 份个人上传材料？`)) return;
+  state.files = state.files.filter(f => !state.selected.has(f.id));
+  state.selected.clear();
+  saveFiles();
+  render();
+  showToast('已批量删除选中材料');
+});
+
+document.getElementById('resetBtn').addEventListener('click', () => {
+  state.files = JSON.parse(JSON.stringify(DEFAULT_FILES));
+  state.selected.clear();
+  state.activeCat = '全部';
+  state.search = '';
+  state.format = 'all';
+  state.page = 1;
+  document.getElementById('searchInput').value = '';
+  document.getElementById('formatSelect').value = 'all';
+  saveFiles();
+  render();
+  showToast('已恢复默认演示材料');
+});
+
+const sessionBlobMap = new Map();
+
+window.downloadFile = function(id) {
+  const f = state.files.find(x => x.id === id);
+  if (!f) return;
+  if (!isPersonalFile(f)) {
+    showToast('公共知识库文件下载权限由后台设置，当前不可下载');
+    return;
+  }
+  let blob = sessionBlobMap.get(id);
+  let dlName = f.name;
+  if (!blob) {
+    let textContent = '';
+    if (id === 'doc-fgny-2025-1710') {
+      textContent = FGNY_FULL_DOC.map(pg => {
+        const parts = [];
+        if (pg.isFirst) parts.push(pg.docTitle, pg.docNo, pg.to, pg.intro);
+        (pg.blocks || []).forEach(b => parts.push(b.type === 'sec' ? b.title : (b.type === 'item' ? b.lead + b.text : b.text)));
+        if (pg.sign) parts.push(pg.sign.replace(/<br\s*\/?>/gi, '\n'));
+        return parts.join('\n\n');
+      }).join('\n\n');
+      dlName = f.name.replace(/\.pdf$/i, '') + '.txt';
+    } else {
+      textContent = `${f.name}\n来源：个人上传\n分类：${f.kbCat}\n更新时间：${f.updated}\n\n${f.summary || '个人知识空间演示材料。'}`;
+      dlName = f.name.replace(/\.[^.]+$/, '') + '.txt';
+    }
+    blob = new Blob([textContent], { type: 'text/plain;charset=utf-8' });
+  }
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = dlName;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  showToast(`已开始下载：${dlName}`);
+};
+
+const fileInput = document.getElementById('fileInput');
+const dropzone = document.getElementById('dropzone');
+function handleChosenFile(file) {
+  if (!file) return;
+  const ext = (file.name.split('.').pop() || 'PDF').toUpperCase();
+  const type = ['PDF', 'DOCX', 'DOC', 'OFD'].includes(ext) ? (ext === 'DOC' ? 'DOCX' : ext) : 'PDF';
+  const sizeMb = Math.max(0.1, file.size / (1024 * 1024)).toFixed(1) + ' MB';
+  state.pendingFile = { name: file.name, type, size: sizeMb, rawFile: file };
+  document.getElementById('selectedFileName').textContent = file.name;
+  document.getElementById('selectedFileMeta').textContent = `${type} · ${sizeMb} · 待点击「确认上传入库」`;
+}
+fileInput.addEventListener('change', e => handleChosenFile(e.target.files[0]));
+dropzone.addEventListener('dragover', e => { e.preventDefault(); dropzone.classList.add('drag'); });
+dropzone.addEventListener('dragleave', () => dropzone.classList.remove('drag'));
+dropzone.addEventListener('drop', e => {
+  e.preventDefault();
+  dropzone.classList.remove('drag');
+  if (e.dataTransfer.files && e.dataTransfer.files[0]) handleChosenFile(e.dataTransfer.files[0]);
+});
+
+document.getElementById('uploadBtn').addEventListener('click', () => {
+  const cat = document.getElementById('uploadCat').value;
+  const item = state.pendingFile || {
+    name: `个人上传_${cat}示例_${new Date().toTimeString().slice(0,5).replace(':','')}.pdf`,
+    type: 'PDF',
+    size: '1.2 MB'
+  };
+  const newId = 'pc-upload-' + Date.now();
+  if (item.rawFile) sessionBlobMap.set(newId, item.rawFile);
+  const newRecord = {
+    id: newId,
+    kbCat: cat,
+    origin: 'personal',
+    source: '个人上传',
+    type: item.type,
+    name: item.name,
+    size: item.size,
+    updated: '刚刚',
+    isUploaded: true,
+    summary: `通过 PC 端个人知识空间上传至「${cat}」分类的个人材料，标注为个人上传，支持预览、改分类与删除。`,
+  };
+  state.files.unshift(newRecord);
+  state.pendingFile = null;
+  state.page = 1;
+  fileInput.value = '';
+  document.getElementById('selectedFileName').textContent = '点击选择本地文件，或拖拽文件到此处';
+  document.getElementById('selectedFileMeta').textContent = '也可直接点击右侧「确认上传入库」生成个人上传演示材料';
+  saveFiles();
+  render();
+  showToast(`已上传（标注：个人上传）至「${cat}」`);
+});
+
+saveFiles();
+render();
+</script>
+</body>
+</html>
