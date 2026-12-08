@@ -3319,15 +3319,16 @@ function pkRenderLibraryPicker(){
  const root=pkRoot();if(!root)return;
  const cat=personalKnowledgeState.libraryCat||'全部';
  const cats=(typeof PK_LIBRARY_CATS!=='undefined'?PK_LIBRARY_CATS:['全部','公文','调研报告','项目预研','课题成果','规划文件']);
- const filtered=cat==='全部'?V4_READ_FILES:V4_READ_FILES.filter(f=>f.kbCat===cat);
+ const personalFiles=V4_READ_FILES.filter(f=>f.origin==='personal'||!!f.isUploaded);
+ const filtered=cat==='全部'?personalFiles:personalFiles.filter(f=>f.kbCat===cat);
  const pageSize=5,pages=Math.max(1,Math.ceil(filtered.length/pageSize));
  const curPage=Math.max(1,Math.min(personalKnowledgeState.libraryPage||1,pages));
  personalKnowledgeState.libraryPage=curPage;
  const list=filtered.slice((curPage-1)*pageSize,curPage*pageSize);
- const tabsHtml=cats.map(c=>{const cnt=c==='全部'?V4_READ_FILES.length:V4_READ_FILES.filter(f=>f.kbCat===c).length;return `<button type="button" role="tab" aria-selected="${cat===c}" class="${cat===c?'on':''}" onclick="pkSetLibraryCat('${c}')">${c}<em>${cnt}</em></button>`}).join('');
- const listHtml=list.length?list.map(f=>{const isPersonal=f.isUploaded||f.origin==='personal';const srcText=isPersonal?'个人上传':(f.source||'公共知识库');const metaParts=[srcText,f.kbCat||f.category,f.type,f.updated].filter((v,i,a)=>v&&a.indexOf(v)===i);return `<button type="button" class="pk-choice" onclick="pkOpenLibraryMaterial('${f.id}')"><i aria-hidden="true">${ficon('book')}</i><span><strong>${esc(f.name.replace(/\.[^.]+$/,''))}</strong><small>${esc(metaParts.join(' · '))}</small></span><b>›</b></button>`}).join(''):`<div class="pk-cat-empty">“${esc(cat)}”分类下暂无材料</div>`;
+ const tabsHtml=cats.map(c=>{const cnt=c==='全部'?personalFiles.length:personalFiles.filter(f=>f.kbCat===c).length;return `<button type="button" role="tab" aria-selected="${cat===c}" class="${cat===c?'on':''}" onclick="pkSetLibraryCat('${c}')">${c}<em>${cnt}</em></button>`}).join('');
+ const listHtml=list.length?list.map(f=>{const metaParts=['个人上传',f.kbCat||f.category,f.type,f.updated].filter((v,i,a)=>v&&a.indexOf(v)===i);return `<button type="button" class="pk-choice" onclick="pkOpenLibraryMaterial('${f.id}')"><i aria-hidden="true">${ficon('book')}</i><span><strong>${esc(f.name.replace(/\.[^.]+$/,''))}</strong><small>${esc(metaParts.join(' · '))}</small></span><b>›</b></button>`}).join(''):`<div class="pk-cat-empty">“${esc(cat)}”分类下暂无个人上传材料</div>`;
  const pagerHtml=pages>1?`<div class="v5-pager pk-preview-pager"><button type="button" onclick="pkSetLibraryPage(-1)" ${curPage===1?'disabled':''}>‹ 上一页</button><span>${curPage} / ${pages} 页</span><button type="button" onclick="pkSetLibraryPage(1)" ${curPage===pages?'disabled':''}>下一页 ›</button></div>`:'';
- root.innerHTML=`${pkSafety()}<div class="pk-branch-head pk-compact-head"><h2>已有材料</h2><p>查看个人上传材料与公共知识库资料。</p></div><div class="pk-cat-bar" role="tablist" aria-label="材料分类筛选">${tabsHtml}</div><div class="pk-card"><div class="pk-picker">${listHtml}</div></div>${pagerHtml}<div class="pc-material-note"><b>在PC端管理材料</b>个人材料上传、删除与分类调整请在PC端完成；公共知识库仅支持只读浏览。</div>`;
+ root.innerHTML=`${pkSafety()}<div class="pk-branch-head pk-compact-head"><h2>已有材料</h2><p>查看已在PC端上传和整理的个人材料。</p></div><div class="pk-cat-bar" role="tablist" aria-label="材料分类筛选">${tabsHtml}</div><div class="pk-card"><div class="pk-picker">${listHtml}</div></div>${pagerHtml}<div class="pc-material-note"><b>在PC端管理材料</b>可继续上传、删除、重命名或调整分类。</div>`;
  pkScrollTop();
 }
 function pkOpenLibraryMaterial(id){const f=V4_READ_FILES.find(x=>x.id===id);if(!f)return;personalKnowledgeState.materialId=id;personalKnowledgeState.view='material-detail';pkEnsureRoot('材料详情');const root=pkRoot();if(!root)return;const isOfd=f.type==='OFD';const noAi=!!f.isUploaded||String(f.id).indexOf('pc-upload-')===0;const aiNote=noAi?'<div class="pc-material-note" style="margin-top:12px"><b>AI解读说明</b>新上传材料默认不提供 AI 解读，本原型仅对预设案例展示 AI 材料速读。</div>':'';root.innerHTML=`<div class="pk-branch-head pk-compact-head"><h2>材料详情</h2><p>个人知识空间中的已有材料。</p></div><div class="pk-card"><div class="pk-file-selected"><div class="pk-file-badge ${isOfd?'ofd':''}">${esc(f.type)}</div><div><strong>${esc(f.name)}</strong><span>${esc(f.category)} · ${esc(f.updated)} · ${esc(f.size)}</span></div></div><div class="pk-material-meta"><div><span>材料来源</span><b>${(f.isUploaded||f.origin==='personal')?'个人上传（PC端）':esc(f.source||'PC端个人材料服务（仿真）')}</b></div><div><span>访问权限</span><b>仅本人可见</b></div><div><span>格式说明</span><b>${isOfd?'OFD版式文件（预览未执行验签）':f.type+'文档预览与要点速读'}</b></div></div></div><div class="pk-actions pk-material-actions"><button type="button" onclick="pkOpenMaterialPreview('${f.id}',1)">查看材料</button><button type="button" class="primary" ${noAi?'disabled title="新上传演示文件暂不提供AI解读"':'onclick="pkStartMaterialRead(\''+f.id+'\')"'}>AI材料速读</button></div>${aiNote}`;pkScrollTop()}
@@ -4013,15 +4014,15 @@ const v4ReadState={recordId:'seed-policy',scrollTop:0,evidenceIndex:0,qaShown:fa
 const PK_LIBRARY_CATS=['全部','公文','调研报告','项目预研','课题成果','规划文件'];
 const V4_READ_FILES=[
  {id:'doc-fgny-2025-1710',kbCat:'公文',origin:'personal',source:'个人上传',type:'PDF',name:'国家发展改革委 国家能源局关于促进电网高质量发展的指导意见.pdf',category:'公文材料',updated:'2025-12-26',daysAgo:0,size:'1.4 MB',meta:'本人材料 · 2025-12-26 · 1.4 MB'},
- {id:'policy-pdf',kbCat:'公文',origin:'public',source:'市政府公报 / 新OA公文库',type:'PDF',name:'关于推动战略性新兴产业集群高质量发展的若干措施.pdf',category:'公文',updated:'今天 09:12',daysAgo:0,size:'2.6 MB',meta:'公共知识库 · 今天 09:12 · 2.6 MB'},
- {id:'project-docx',kbCat:'调研报告',origin:'public',source:'调研报告库（秘书处）',type:'DOCX',name:'重大项目要素保障专题调研报告.docx',category:'调研报告',updated:'昨天 16:40',daysAgo:1,size:'4.8 MB',meta:'公共知识库 · 昨天 16:40 · 4.8 MB'},
- {id:'research-pdf',kbCat:'课题成果',origin:'public',source:'课题成果库（老OA）',type:'PDF',name:'重大项目全生命周期管理机制研究.pdf',category:'课题成果',updated:'8月21日',daysAgo:4,size:'6.2 MB',meta:'公共知识库 · 8月21日 · 6.2 MB'},
- {id:'plan-ofd',kbCat:'规划文件',origin:'public',source:'规划文件库',type:'OFD',name:'深圳市国民经济和社会发展第十五个五年规划纲要.ofd',category:'规划文件',updated:'8月12日',daysAgo:13,size:'8.5 MB',meta:'公共知识库 · 8月12日 · 8.5 MB'},
- {id:'official-ofd',kbCat:'公文',origin:'public',source:'新OA公文库',type:'OFD',name:'深发改〔2026〕128号正式公文.ofd',category:'公文',updated:'7月28日',daysAgo:28,size:'1.9 MB',meta:'公共知识库 · 7月28日 · 1.9 MB'}
+ {id:'policy-pdf',kbCat:'公文',origin:'personal',source:'个人上传',type:'PDF',name:'关于推动战略性新兴产业集群高质量发展的若干措施.pdf',category:'公文',updated:'今天 09:12',daysAgo:0,size:'2.6 MB',meta:'本人材料 · 今天 09:12 · 2.6 MB'},
+ {id:'project-docx',kbCat:'调研报告',origin:'personal',source:'个人上传',type:'DOCX',name:'重大项目要素保障专题调研报告.docx',category:'调研报告',updated:'昨天 16:40',daysAgo:1,size:'4.8 MB',meta:'本人材料 · 昨天 16:40 · 4.8 MB'},
+ {id:'research-pdf',kbCat:'课题成果',origin:'personal',source:'个人上传',type:'PDF',name:'重大项目全生命周期管理机制研究.pdf',category:'课题成果',updated:'8月21日',daysAgo:4,size:'6.2 MB',meta:'本人材料 · 8月21日 · 6.2 MB'},
+ {id:'plan-ofd',kbCat:'规划文件',origin:'personal',source:'个人上传',type:'OFD',name:'深圳市国民经济和社会发展第十五个五年规划纲要.ofd',category:'规划文件',updated:'8月12日',daysAgo:13,size:'8.5 MB',meta:'本人材料 · 8月12日 · 8.5 MB'},
+ {id:'official-ofd',kbCat:'公文',origin:'personal',source:'个人上传',type:'OFD',name:'深发改〔2026〕128号正式公文.ofd',category:'公文',updated:'7月28日',daysAgo:28,size:'1.9 MB',meta:'本人材料 · 7月28日 · 1.9 MB'}
 ];
 
 (function(){
-  var KEY='fgw-pc-knowledge-materials-v3';
+  var KEY='fgw-pc-knowledge-materials-v4';
   function syncFromSharedStore(){
     try{
       var raw=localStorage.getItem(KEY);

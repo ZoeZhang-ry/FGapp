@@ -793,15 +793,19 @@ const PK_PREVIEW_DOCS={
   [['三、协同保障','涉及多处室会办事项的，由主办处室牵头汇总会签意见，确保前后办理记录可追溯、依据可核查。'],['版式说明','当前为OFD正式公文仿真预览，保留公文结构示意，未执行电子签章验证。']]
  ]}
 };
-const STORAGE_KEY = 'fgw-pc-knowledge-materials-v3';
+PK_PREVIEW_DOCS['pub-mock-1']={pages:[[['一、总体目标','围绕算力基础设施统筹、核心算法攻关与全域场景开放，打造具有国际竞争力的人工智能先锋城市。'],['二、重点任务','推动政务服务、城市治理、智能制造与能源交通等重点领域开放一批示范应用场景。']]]};
+PK_PREVIEW_DOCS['pub-mock-2']={pages:[[['一、绿色低碳导向','聚焦新型储能、新能源汽车、高效光伏与节能降碳改造，构建绿色低碳产业体系。'],['二、基础设施支撑','统筹绿色电力供应、充换电网络与园区低碳改造，强化项目要素保障。']]]};
+const STORAGE_KEY = 'fgw-pc-knowledge-materials-v4';
 const CATS = ['全部', '公文', '调研报告', '项目预研', '课题成果', '规划文件'];
 const DEFAULT_FILES = [
   { id: 'doc-fgny-2025-1710', kbCat: '公文', origin: 'personal', source: '个人上传', type: 'PDF', name: '国家发展改革委 国家能源局关于促进电网高质量发展的指导意见.pdf', size: '1.4 MB', updated: '2025-12-26', summary: '围绕主配微协同新型电网平台建设、各级电网统一规划建设、新型电力调度体系、安全治理、新质生产力赋能、民生保障及监督管理等9大方面提出28条指导意见。' },
-  { id: 'policy-pdf', kbCat: '公文', origin: 'public', source: '市政府公报 / 新OA公文库', type: 'PDF', name: '关于推动战略性新兴产业集群高质量发展的若干措施.pdf', size: '2.6 MB', updated: '今天 09:12', summary: '围绕新一代信息技术、高端装备、新能源、生物医药等重点领域，明确重点产业集群培育与市区联动要素保障机制。' },
-  { id: 'project-docx', kbCat: '调研报告', origin: 'public', source: '调研报告库（秘书处）', type: 'DOCX', name: '重大项目要素保障专题调研报告.docx', size: '4.8 MB', updated: '昨天 16:40', summary: '梳理重大项目前期手续、用地审批、管线迁改及施工许可衔接难点与分类协调建议。' },
-  { id: 'research-pdf', kbCat: '课题成果', origin: 'public', source: '课题成果库（老OA）', type: 'PDF', name: '重大项目全生命周期管理机制研究.pdf', size: '6.2 MB', updated: '08-21', summary: '系统研究重大项目谋划储备、前期论证、建设实施与后评价全周期协同机制及节点预警规则。' },
-  { id: 'plan-ofd', kbCat: '规划文件', origin: 'public', source: '规划文件库', type: 'OFD', name: '深圳市国民经济和社会发展第十五个五年规划纲要.ofd', size: '8.5 MB', updated: '08-12', summary: '明确未来五年经济社会发展总体要求、现代产业体系、重大基础设施与重点任务支撑。' },
-  { id: 'official-ofd', kbCat: '公文', origin: 'public', source: '新OA公文库', type: 'OFD', name: '深发改〔2026〕128号正式公文.ofd', size: '1.9 MB', updated: '07-28', summary: '明确本年度重点工作协调推进、数据口径复核及多处室会办衔接要求（本地仿真预览未验签）。' }
+  { id: 'policy-pdf', kbCat: '公文', origin: 'personal', source: '个人上传', type: 'PDF', name: '关于推动战略性新兴产业集群高质量发展的若干措施.pdf', size: '2.6 MB', updated: '今天 09:12', summary: '围绕新一代信息技术、高端装备、新能源、生物医药等重点领域，明确重点产业集群培育与市区联动要素保障机制。' },
+  { id: 'project-docx', kbCat: '调研报告', origin: 'personal', source: '个人上传', type: 'DOCX', name: '重大项目要素保障专题调研报告.docx', size: '4.8 MB', updated: '昨天 16:40', summary: '梳理重大项目前期手续、用地审批、管线迁改及施工许可衔接难点与分类协调建议。' },
+  { id: 'research-pdf', kbCat: '课题成果', origin: 'personal', source: '个人上传', type: 'PDF', name: '重大项目全生命周期管理机制研究.pdf', size: '6.2 MB', updated: '08-21', summary: '系统研究重大项目谋划储备、前期论证、建设实施与后评价全周期协同机制及节点预警规则。' },
+  { id: 'plan-ofd', kbCat: '规划文件', origin: 'personal', source: '个人上传', type: 'OFD', name: '深圳市国民经济和社会发展第十五个五年规划纲要.ofd', size: '8.5 MB', updated: '08-12', summary: '明确未来五年经济社会发展总体要求、现代产业体系、重大基础设施与重点任务支撑。' },
+  { id: 'official-ofd', kbCat: '公文', origin: 'personal', source: '个人上传', type: 'OFD', name: '深发改〔2026〕128号正式公文.ofd', size: '1.9 MB', updated: '07-28', summary: '明确本年度重点工作协调推进、数据口径复核及多处室会办衔接要求（本地仿真预览未验签）。' },
+  { id: 'pub-mock-1', kbCat: '公文', origin: 'public', source: '市政府公报 / 委内公共库', type: 'PDF', name: '深圳市关于促进人工智能高质量发展高水平应用行动方案.pdf', size: '3.1 MB', updated: '2026-11-18', summary: '委内公共知识库收录的公开政策文件，明确算力供给、场景开放与产业集聚等工作方向。' },
+  { id: 'pub-mock-2', kbCat: '规划文件', origin: 'public', source: '委内公共规划库', type: 'PDF', name: '深圳市绿色低碳产业高质量发展白皮书（公共参考版）.pdf', size: '4.5 MB', updated: '2026-11-10', summary: '委内公共知识库收录的规划参考语料，梳理新能源、储能与绿色基础设施重点任务。' }
 ];
 
 let state = {
