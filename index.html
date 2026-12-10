@@ -2921,8 +2921,10 @@ function renderAssistantWelcome(mode='welcome'){
 }
 function newAssistantConversation(){assistantState.currentId=null;renderAssistantWelcome('welcome')}
 function openAssistantPicker(kind){
+ assistantState.view='picker';
  assistantState.returnView=assistantState.currentId?'chat':'welcome';
  const title=kind==='model'?'选择模型':'选择知识范围';
+ if(typeof v5AssistantSyncHeader==='function')v5AssistantSyncHeader(title,'返回上一级');
  const list=kind==='model'?ASSISTANT_MODELS.map(m=>`<button class="picker-option ${assistantState.model===m.id?'on':''}" onclick="chooseAssistantModel('${m.id}')"><span class="pick-check">${assistantState.model===m.id?ficon('shield'):''}</span><span class="pick-text"><b>${esc(m.name)}</b><p>${esc(m.cap)} · ${esc(m.desc)}</p></span></button>`).join(''):ASSISTANT_CONTEXTS.map(c=>`<button class="picker-option ${assistantState.contexts.includes(c.id)?'on':''}" onclick="toggleAssistantContext('${c.id}')"><span class="pick-check">${assistantState.contexts.includes(c.id)?ficon('shield'):''}</span><span class="pick-text"><b>${esc(c.name)}</b><p>${esc(c.desc)}</p></span></button>`).join('');
  document.getElementById('assistantRoot').innerHTML=`<div class="assistant-shell"><div class="history-head"><b>${title}</b><span>${kind==='model'?'按场景选择适用能力':`已选择 ${assistantState.contexts.length} 项`}</span></div><div class="picker-list">${list}</div><div class="picker-note">${kind==='model'?'不同模型适用于不同的问答与材料处理场景，不改变当前账号的数据权限。':'仅可选择当前账号已有权限的知识范围；勾选不会申请或扩大权限。至少保留一项。'}</div><button class="picker-done" onclick="closeAssistantPicker()">完成</button></div>`;
 }
@@ -3792,7 +3794,7 @@ function v4SeedAssistant(force=false){
 persistAssistant=function(){v4Save(V4_STORE.assistantPrefs,{model:assistantState.model,contexts:assistantState.contexts});v4Save(V4_STORE.assistantHistory,assistantState.conversations.slice(0,30));v4Save(V4_STORE.assistantVersion,V4_ASSISTANT_VERSION)};
 assistantConfig=function(){const m=modelInfo(),names=contextNames();return `<div class="assistant-config"><button onclick="openAssistantPicker('model')"><small>演示模型</small><b>${ficon('spark')}${esc(m.name)}</b></button><button onclick="openAssistantPicker('contexts')"><small>资料范围</small><b>${ficon('book')}${names.length}项 · ${esc(names[0]||'未选择')}</b></button></div><div class="assistant-cap">演示环境 · 未调用真实模型</div>`};
 assistantComposer=function(placeholder='输入主题或事项关键词…'){return `<form class="assistant-compose-wrap" onsubmit="event.preventDefault();sendAssistant('input')"><div class="assistant-compose"><input id="assistantInput" aria-label="输入查询主题" maxlength="500" placeholder="${esc(placeholder)}"><button type="submit" class="send-btn" aria-label="发送问题">${ficon('send')}</button></div></form>`};
-openAssistant=function(mode='welcome',welcomeTitle='',welcomePrompt=''){assistantState.currentId=null;assistantState.resultView=null;assistantState.welcomeTitle=welcomeTitle;assistantState.welcomePrompt=welcomePrompt;openFusionLayer('发改助手','<div id="assistantRoot"></div>','本地资料检索');renderAssistantWelcome(mode)};
+openAssistant=function(mode='welcome',welcomeTitle='',welcomePrompt=''){assistantState.currentId=null;assistantState.resultView=null;assistantState.sourceFrom='';assistantState.interpFrom='';assistantState.view='welcome';assistantState.welcomeTitle=welcomeTitle;assistantState.welcomePrompt=welcomePrompt;openFusionLayer('发改助手','<div id="assistantRoot"></div>','本地资料检索');renderAssistantWelcome(mode)};
 function v5AssistantPromptButtons(){
  const items=[
   ['docs',`<button onclick="chooseAssistantPrompt('docs','${V5_POLICY_ASSISTANT_QUERY}')"><b>政策文件</b><span>设备更新 · 公开来源与材料</span></button>`],
@@ -3802,7 +3804,7 @@ function v5AssistantPromptButtons(){
  ];
  const only=assistantState.welcomePrompt;const list=items.filter(([id])=>!only||id===only);return `<div class="assistant-v4-prompts${list.length===1?' single':''}">${list.map(([,html])=>html).join('')}</div>`;
 }
-renderAssistantWelcome=function(){v5AssistantSyncPkTheme(false);
+renderAssistantWelcome=function(){assistantState.view='welcome';v5AssistantSyncPkTheme(false);v5AssistantSyncHeader('发改助手','关闭发改助手');
  const root=document.getElementById('assistantRoot');if(!root)return;
  root.innerHTML=`<div class="assistant-shell">${assistantToolbar()}${assistantConfig()}<div class="assistant-welcome"><h2>${esc(assistantState.welcomeTitle||'查找工作资料')}</h2><p>输入主题，或选择一个示例开始查询</p>${v5AssistantPromptButtons()}</div><div class="assistant-dock">${v5AssistantQuickTopics()}${assistantComposer()}</div><div class="assistant-boundary">结果数量按本地记录计算。公开资料可打开来源；仿真材料单独标注。</div></div>`;
 };
@@ -3829,7 +3831,7 @@ function v5AssistantResultHtml(result,all=false){
 const V5_ASSISTANT_QUICK_TOPICS=['设备更新','重大项目','充电设施','经济运行','规划','课题'];
 function v5AssistantQuickTopics(){return `<div class="assistant-quick-topics" aria-label="推荐快捷主题">${V5_ASSISTANT_QUICK_TOPICS.map(t=>`<button onclick="v5AssistantQuickTopic('${t}')">${t}</button>`).join('')}</div>`}
 function v5AssistantQuickTopic(topic){const input=document.getElementById('assistantInput');if(!input)return;input.value=`查找${topic}相关资料`;sendAssistant('input')}
-renderAssistantConversation=function(){v5AssistantSyncPkTheme(false);
+renderAssistantConversation=function(){assistantState.view='chat';v5AssistantSyncPkTheme(false);v5AssistantSyncHeader('发改助手','返回上一级');
  const c=assistantState.conversations.find(x=>x.id===assistantState.currentId);if(!c){renderAssistantWelcome();return}
  assistantState.resultView=null;let query='';
  const html=c.messages.map((m,index)=>{if(m.role==='user'){query=m.text;return `<div class="chat-msg user">${esc(m.text)}</div>`}const q=m.query||query,result=v5AssistantSearch(q,c.contexts);return `<div class="chat-msg bot">${v5AssistantResultHtml(result)}${result.items.length?`<button class="chat-action" onclick="v5AssistantShowResults(${index})">查看全部${result.items.length}${result.kind==='work'?'项事项':result.kind==='apps'?'个入口':'份资料'}</button>`:''}<div class="assistant-audit">按当前样例状态返回 · ${esc(m.updated||'历史查询重新检索')}</div></div>`}).join('');
@@ -3839,6 +3841,7 @@ function v5AssistantShowResults(index){
  const c=assistantState.conversations.find(x=>x.id===assistantState.currentId);if(!c)return;const m=c.messages[index],q=m?.query||[...c.messages.slice(0,index)].reverse().find(x=>x.role==='user')?.text||'';assistantState.resultView={query:q,contexts:[...c.contexts],filter:'',page:1};v5AssistantRenderResults();
 }
 function v5AssistantRenderResults(){
+ assistantState.view='results';v5AssistantSyncPkTheme(false);v5AssistantSyncHeader('查询结果','返回上一级');
  const r=assistantState.resultView;if(!r)return;const result=v5AssistantSearch(r.query,r.contexts),items=result.items.filter(x=>!r.filter||(x.title+' '+(x.source||'')+' '+(x.summary||'')).includes(r.filter)),pages=Math.max(1,Math.ceil(items.length/6));r.page=Math.max(1,Math.min(r.page,pages));
  document.getElementById('assistantRoot').innerHTML=`<div class="assistant-shell"><button class="v5-return-link" onclick="renderAssistantConversation()">‹ 返回对话</button><div class="v5-title"><h1>查询结果</h1><p>${esc(r.query)}</p></div><form class="v5-search" onsubmit="event.preventDefault();assistantState.resultView.filter=this.querySelector('input').value.trim();assistantState.resultView.page=1;v5AssistantRenderResults()"><input aria-label="筛选查询结果" value="${esc(r.filter)}" placeholder="在本次结果中搜索标题或来源"><button type="submit">搜索</button></form><p class="v5-caption">共${items.length}${result.kind==='documents'?'份资料':result.kind==='work'?'项事项':'个入口'}</p>${v5AssistantResultHtml({...result,total:items.length,items:items.slice((r.page-1)*6,r.page*6)},true)}<div class="v5-pager"><button onclick="v5AssistantResultsPage(-1)" ${r.page===1?'disabled':''}>‹ 上一页</button><span>${r.page} / ${pages}页</span><button onclick="v5AssistantResultsPage(1)" ${r.page===pages?'disabled':''}>下一页 ›</button></div></div>`;document.getElementById('fusionLayerBody').scrollTop=r.scroll||0;
 }
@@ -3895,6 +3898,7 @@ function v5AssistantHistorySearch(value){
 }
 function v5AssistantHistoryBack(){assistantState.historyReturn==='chat'&&assistantState.currentId?renderAssistantConversation():renderAssistantWelcome('welcome')}
 function v5AssistantRenderHistory(){
+ assistantState.view='history';v5AssistantSyncPkTheme(false);v5AssistantSyncHeader('问答历史','返回上一级');
  const root=document.getElementById('assistantRoot');if(!root)return;
  root.innerHTML=`<div class="assistant-shell assistant-history"><button type="button" class="v5-return-link" onclick="v5AssistantHistoryBack()">‹ 返回发改助手</button><div class="ah-head"><div><h1>问答历史</h1><p><span id="ahCount">${v5HistoryCountText()}</span> · 仅保存在本机浏览器，最多30条</p></div><button type="button" class="ah-new" onclick="newAssistantConversation()">${ficon('pen')}新对话</button></div><div class="ah-search">${ficon('search')}<input id="ahSearch" type="text" value="${esc(assistantState.historyQuery||'')}" placeholder="搜索提问、标题或知识范围" aria-label="搜索问答历史" autocomplete="off" oninput="v5AssistantHistorySearch(this.value)"><button type="button" class="ah-clear" id="ahClear" aria-label="清空搜索" ${assistantState.historyQuery?'':'hidden'} onclick="document.getElementById('ahSearch').value='';v5AssistantHistorySearch('');document.getElementById('ahSearch').focus()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div class="ah-chips">${v5HistoryChipsHtml()}</div><div id="ahList">${v5HistoryListHtml()}</div><p class="ah-note">历史问答为本地演示缓存，不代表已接入真实系统记录；点击任一条可继续该轮对话。</p></div>`;
  document.getElementById('fusionLayerBody').scrollTop=0;
@@ -3903,7 +3907,9 @@ openAssistantHistory=function(){assistantState.historyReturn=assistantState.curr
 resumeAssistantConversation=function(id){const c=assistantState.conversations.find(x=>x.id===id);if(!c)return;assistantState.currentId=id;assistantState.model=c.model;assistantState.contexts=normalizeAssistantContexts(c.contexts);persistAssistant();renderAssistantConversation()};
 function openAssistantMaterialDetail(id,restore=false){
  const doc=V5_KNOWLEDGE.find(x=>x.id===id);if(!doc)return;
+ assistantState.view='detail';
  v5AssistantSyncPkTheme(true);
+ v5AssistantSyncHeader('材料详情','返回上一级');
  assistantState.sourceId=id;
  if(!restore)assistantState.sourceScrollTop=document.getElementById('fusionLayerBody').scrollTop;
  const ctxName=(contextNames([doc.context])[0]||'资料');
@@ -3911,12 +3917,16 @@ function openAssistantMaterialDetail(id,restore=false){
  const metaSource=doc.source||'内部资料库';
  const metaPerm=doc.public?'公开来源（权限内检索）':'内部资料（仅本人/权限内可见）';
  const metaFormat=doc.docNumber?`${doc.docNumber} · 原文阅读与要点速读`:'文档预览与要点速读';
- document.getElementById('assistantRoot').innerHTML=`<div class="pk-shell"><div class="pk-branch-head"><button type="button" onclick="v5AssistantReaderBack()">‹ 返回资料清单</button><h2>材料详情</h2><p>发改助手检索结果 · 权限内可查看材料。</p></div><div class="pk-card"><div class="pk-file-selected"><div class="pk-file-badge">${esc(badge)}</div><div><strong>${esc(doc.title)}</strong><span>${esc(ctxName)} · ${esc(metaSource)} · ${esc(doc.date)}</span></div></div><div class="pk-material-meta"><div><span>材料来源</span><b>${esc(metaSource)}</b></div><div><span>访问权限</span><b>${esc(metaPerm)}</b></div><div><span>格式说明</span><b>${esc(metaFormat)}</b></div></div></div><div class="pk-actions pk-material-actions"><button type="button" onclick="openAssistantSource('${id}',false,'',1)">查看材料</button><button type="button" class="primary" onclick="openAssistantInterpretation('${id}',false,'detail')">AI材料速读</button></div></div>`;
+ document.getElementById('assistantRoot').innerHTML=`<div class="pk-shell"><div class="pk-branch-head"><button type="button" onclick="v5AssistantReaderBack()">‹ 返回资料清单</button><h2>材料详情</h2><p>发改助手检索结果 · 权限内可查看材料。</p></div><div class="pk-card"><div class="pk-file-selected"><div class="pk-file-badge">${esc(badge)}</div><div><strong>${esc(doc.title)}</strong><span>${esc(ctxName)} · ${esc(metaSource)} · ${esc(doc.date)}</span></div></div><div class="pk-material-meta"><div><span>材料来源</span><b>${esc(metaSource)}</b></div><div><span>访问权限</span><b>${esc(metaPerm)}</b></div><div><span>格式说明</span><b>${esc(metaFormat)}</b></div></div></div><div class="pk-actions pk-material-actions"><button type="button" onclick="openAssistantSource('${id}',false,'',1,'detail')">查看材料</button><button type="button" class="primary" onclick="openAssistantInterpretation('${id}',false,'detail')">AI材料速读</button></div></div>`;
  document.getElementById('fusionLayerBody').scrollTop=0;
 }
-function openAssistantSource(id,restore=false,targetAnchor='',page=1){
+function openAssistantSource(id,restore=false,targetAnchor='',page=1,from=''){
  const doc=V5_KNOWLEDGE.find(x=>x.id===id);if(!doc)return;
+ assistantState.view='source';
+ if(from)assistantState.sourceFrom=from;
+ else if(!restore&&!assistantState.sourceFrom)assistantState.sourceFrom='detail';
  v5AssistantSyncPkTheme(true);
+ v5AssistantSyncHeader('原文预览','返回上一级');
  assistantState.sourceId=id;
  if(!restore)assistantState.sourceScrollTop=document.getElementById('fusionLayerBody').scrollTop;
  let total=1,p=1,innerHtml='';
@@ -3965,21 +3975,49 @@ function openAssistantSource(id,restore=false,targetAnchor='',page=1){
  }
 }
 function v5AssistantSyncPkTheme(on){const layer=document.getElementById('fusionLayer');if(!layer)return;if(on)layer.classList.add('pk-layer','ui-v2','ui-v2-ice');else layer.classList.remove('pk-layer','ui-v2','ui-v2-ice');}
+function v5AssistantSyncHeader(title='发改助手',aria='返回上一级'){
+ const t=document.getElementById('fusionLayerTitle'),b=document.querySelector('.fusion-layer-head>button');
+ if(t)t.textContent=title;
+ if(b){b.setAttribute('onclick','v5Back()');b.setAttribute('aria-label',aria)}
+}
+function v5AssistantBack(){
+ if(!document.getElementById('assistantRoot')||!document.getElementById('fusionLayer')?.classList.contains('show'))return false;
+ const v=assistantState.view,id=assistantState.sourceId;
+ if(v==='source'){
+  if(assistantState.sourceFrom==='interpretation'&&id){openAssistantInterpretation(id,true,assistantState.interpFrom||'detail');return true}
+  if(assistantState.sourceFrom==='detail'&&id){openAssistantMaterialDetail(id,true);return true}
+  v5AssistantReaderBack();return true;
+ }
+ if(v==='interpretation'){
+  if(assistantState.interpFrom==='detail'&&id){openAssistantMaterialDetail(id,true);return true}
+  if(id){openAssistantSource(id,true,'',assistantState.sourcePage||1,'detail');return true}
+  v5AssistantReaderBack();return true;
+ }
+ if(v==='detail'){v5AssistantReaderBack();return true}
+ if(v==='results'){renderAssistantConversation();return true}
+ if(v==='history'){v5AssistantHistoryBack();return true}
+ if(v==='picker'){closeAssistantPicker();return true}
+ return false;
+}
 function v5AssistantReaderBack(){v5AssistantSyncPkTheme(false);if(assistantState.resultView){assistantState.resultView.scroll=assistantState.sourceScrollTop||0;v5AssistantRenderResults()}else renderAssistantConversation()}
 function openAssistantInterpretation(id,restoreScroll=false,from='source'){
  const doc=V5_KNOWLEDGE.find(x=>x.id===id);if(!doc)return;
+ assistantState.view='interpretation';
+ assistantState.sourceId=id;
+ assistantState.interpFrom=from;
  v5AssistantSyncPkTheme(true);
+ v5AssistantSyncHeader('AI材料速读','返回上一级');
  assistantState.interpVisited=assistantState.interpVisited||{};
  assistantState.interpVisited[id]=true;
  assistantState.interpScrollTop=assistantState.interpScrollTop||{};
- const backAction=from==='detail'?`openAssistantMaterialDetail('${id}',true)`:`openAssistantSource('${id}',true)`;
+ const backAction=from==='detail'?`openAssistantMaterialDetail('${id}',true)`:`openAssistantSource('${id}',true,'',${assistantState.sourcePage||1})`;
  const backLabel=from==='detail'?'‹ 返回材料详情':'‹ 返回原文阅读';
  const sec0Title=(doc.pages&&doc.pages[0]&&doc.pages[0][0])||'第1节';
  const sec0Text=(doc.pages&&doc.pages[0]&&doc.pages[0][1])||doc.summary;
  const sec1Title=(doc.pages&&doc.pages[1]&&doc.pages[1][0])||sec0Title;
  const sec1Text=(doc.pages&&doc.pages[1]&&doc.pages[1][1])||'材料明确了阶段推进要求与协同对接安排，具体以原文为准。';
  const pageCountLabel=doc.fullDoc?`公文 · ${doc.fullDoc.length}页`:`资料 · ${(doc.pages||[]).length}节`;
- const summaryCard=`<div class="read-summary"><small>${doc.public?'公开来源摘要 · AI辅助生成，请结合原文核验':'材料概览 · AI辅助生成，请结合原文核验'}</small><h2>${esc(doc.title)}</h2><p>${esc(doc.summary)}</p><div class="read-summary-actions"><span>${pageCountLabel}</span><button type="button" onclick="openAssistantSource('${id}',false)">查看原文 ›</button></div></div>`;
+ const summaryCard=`<div class="read-summary"><small>${doc.public?'公开来源摘要 · AI辅助生成，请结合原文核验':'材料概览 · AI辅助生成，请结合原文核验'}</small><h2>${esc(doc.title)}</h2><p>${esc(doc.summary)}</p><div class="read-summary-actions"><span>${pageCountLabel}</span><button type="button" onclick="openAssistantSource('${id}',false,'',1,'interpretation')">查看原文 ›</button></div></div>`;
  const rd=doc.readData||{
   facts:[{text:sec0Text,anchor:'source-sec-0',label:`第1节 · ${sec0Title} ›`}],
   objects:[{text:`来源单位：${doc.source||'业务处室'}；相关承办处室及配合单位按职责落实。`,anchor:'source-sec-0',label:'第1节 · 职责与来源 ›'}],
@@ -4004,7 +4042,7 @@ function jumpToSourceAnchor(id,anchorId){
  assistantState.interpScrollTop[id]=scrollBox?scrollBox.scrollTop:0;
  assistantState.interpVisited=assistantState.interpVisited||{};
  assistantState.interpVisited[id]=true;
- openAssistantSource(id,true,anchorId);
+ openAssistantSource(id,true,anchorId,1,'interpretation');
 }
 function openAssistantEvidence(id){openAssistantSource(id,true);document.getElementById(`source-${id}-1`)?.classList.add('v5-cited')}
 v4SeedAssistant();
@@ -4081,9 +4119,9 @@ function openReadResult(id='seed-policy',restoreScroll=false){const fromPk=perso
   if(restoreScroll&&v4ReadState.scrollTop){setTimeout(()=>{sb.scrollTop=v4ReadState.scrollTop},20);}else{sb.scrollTop=0;}
   return;
  }const pkBackBar='';document.getElementById('fusionLayerBody').innerHTML=`${pkBackBar}<div class="read-summary"><small>${ofd?'OFD版式文档 · 本地仿真预览（未验签）':'材料概览 · AI辅助生成，请结合原文核验'}</small><h2>${title}</h2><p>${summaryText}</p><div class="read-summary-actions"><span>${ofd?'OFD · 24页':`${type} · 18页`}</span><button type="button" onclick="openReadOriginal(1)">查看原文 ›</button></div></div><div class="read-section"><h3>关键事实</h3><div class="read-point"><p>提出围绕新一代信息技术、高端装备、新能源、生物医药等重点领域形成梯次产业集群。</p><button type="button" class="evidence" onclick="openReadEvidence(0)">第3页 · 第2段 ›</button></div><div class="read-point"><p>对符合条件的重大产业项目，建立市区联动的要素保障和问题协调机制。</p><button type="button" class="evidence" onclick="openReadEvidence(1)">第6页 · 第1段 ›</button></div></div><div class="read-section"><h3>涉及对象</h3><div class="read-point"><p>XXX局、科技创新部门、工业和信息化部门，各区政府以及重大项目建设单位。</p><button type="button" class="evidence" onclick="openReadEvidence(2)">第12页 · 职责分工 ›</button></div></div><div class="read-section"><h3>明确要求</h3><div class="read-point"><p>各牵头单位应建立年度任务台账，按季度更新项目进展和需协调事项。</p><button type="button" class="evidence" onclick="openReadEvidence(3)">第14页 · 第3段 ›</button></div></div><div class="read-section"><h3>后续事项</h3><div class="read-point"><p>责任对象：各牵头单位；完成时间：每季度结束后10个工作日内；未明确具体经办人。</p><button type="button" class="evidence" onclick="openReadEvidence(4)">第15页 · 第1段 ›</button></div></div><div class="read-section"><h3>条件与风险</h3><div class="read-point"><p>资金支持须符合专项资金管理规定；项目名单、认定条件和申报程序仍需配套细则明确。</p><button type="button" class="evidence" onclick="openReadEvidence(5)">第9页 · 第4段 ›</button></div></div><div class="read-disclaimer">AI辅助生成，请结合原文人工核验。本解读不替代拟办意见、审批意见或正式业务结论。</div>`;document.getElementById('fusionLayerBody').scrollTop=v4ReadState.scrollTop||0}
-function openReadOriginal(page=1,savePosition=true){if(personalKnowledgeState.active){personalKnowledgeState.view='speed-read-original';pkSyncShell('原文预览')}const body=document.getElementById('fusionLayerBody'),ofd=v4ReadIsOfd(v4ReadState.recordId),total=ofd?24:18,p=Math.max(1,Math.min(page,total));if(savePosition)v4ReadState.scrollTop=body.scrollTop;const paragraphs=[['第一条 为加快培育发展新动能，推动战略性新兴产业集群高质量发展，结合本市实际，制定本措施。','坚持创新驱动、项目带动和市区联动，统筹推进重点产业集群建设。'],['各有关单位应强化协同配合，完善重点项目协调服务机制，及时研究解决推进中的困难和问题。','对符合条件的项目，按照有关规定做好资金、用地、能耗等要素保障。'],['围绕新一代信息技术、高端装备、新能源、生物医药等重点领域，培育具有国际竞争力的战略性新兴产业集群。','建立年度任务台账，明确责任单位、工作节点和阶段性目标。'],['各牵头单位应定期更新工作进展，重大事项及时报送，形成上下联动、横向协同的工作机制。','有关资金使用、项目申报和认定程序按照现行管理规定执行。']][(p-1)%4];body.innerHTML=`<div class="doc-reader-v4"><div class="doc-reader-toolbar"><button type="button" onclick="openReadResult('${v4ReadState.recordId}')">← 返回解读</button><b>第 ${p} / ${total} 页</b><button type="button" onclick="toast('可通过双指缩放查看')">100%</button></div><div class="doc-page-v4"><h2>${v4ReadTitle(v4ReadState.recordId)}</h2><p>${paragraphs[0]}</p><p>${paragraphs[1]}</p><p>各项工作应当按照职责分工和规定程序组织实施，加强过程管理、绩效评价和风险防控，确保政策措施落地见效。</p><p>本文件自印发之日起施行，由相关部门按职责负责解释。</p><p class="doc-page-number">— ${p} —</p></div></div><div class="doc-evidence-nav"><button type="button" onclick="openReadOriginal(${p-1},false)" ${p===1?'disabled':''}>‹ 上一页</button><span>${p} / ${total}</span><button type="button" onclick="openReadOriginal(${p+1},false)" ${p===total?'disabled':''}>下一页 ›</button></div>`;body.scrollTop=0}
+function openReadOriginal(page=1,savePosition=true){if(personalKnowledgeState.active){personalKnowledgeState.view='speed-read-original';pkSyncShell('原文预览')}const body=document.getElementById('fusionLayerBody'),ofd=v4ReadIsOfd(v4ReadState.recordId),total=ofd?24:18,p=Math.max(1,Math.min(page,total));if(savePosition)v4ReadState.scrollTop=body.scrollTop;const paragraphs=[['第一条 为加快培育发展新动能，推动战略性新兴产业集群高质量发展，结合本市实际，制定本措施。','坚持创新驱动、项目带动和市区联动，统筹推进重点产业集群建设。'],['各有关单位应强化协同配合，完善重点项目协调服务机制，及时研究解决推进中的困难和问题。','对符合条件的项目，按照有关规定做好资金、用地、能耗等要素保障。'],['围绕新一代信息技术、高端装备、新能源、生物医药等重点领域，培育具有国际竞争力的战略性新兴产业集群。','建立年度任务台账，明确责任单位、工作节点和阶段性目标。'],['各牵头单位应定期更新工作进展，重大事项及时报送，形成上下联动、横向协同的工作机制。','有关资金使用、项目申报和认定程序按照现行管理规定执行。']][(p-1)%4];body.innerHTML=`<div class="doc-reader-v4"><div class="doc-reader-toolbar"><button type="button" onclick="openReadResult('${v4ReadState.recordId}',true)">← 返回解读</button><b>第 ${p} / ${total} 页</b><button type="button" onclick="toast('可通过双指缩放查看')">100%</button></div><div class="doc-page-v4"><h2>${v4ReadTitle(v4ReadState.recordId)}</h2><p>${paragraphs[0]}</p><p>${paragraphs[1]}</p><p>各项工作应当按照职责分工和规定程序组织实施，加强过程管理、绩效评价和风险防控，确保政策措施落地见效。</p><p>本文件自印发之日起施行，由相关部门按职责负责解释。</p><p class="doc-page-number">— ${p} —</p></div></div><div class="doc-evidence-nav"><button type="button" onclick="openReadOriginal(${p-1},false)" ${p===1?'disabled':''}>‹ 上一页</button><span>${p} / ${total}</span><button type="button" onclick="openReadOriginal(${p+1},false)" ${p===total?'disabled':''}>下一页 ›</button></div>`;body.scrollTop=0}
 function openReadEvidence(index){v4ReadState.scrollTop=document.getElementById('fusionLayerBody').scrollTop;v4ReadState.evidenceIndex=Math.max(0,Math.min(index,5));v4RenderEvidence()}
-function v4RenderEvidence(){if(personalKnowledgeState.active){personalKnowledgeState.view='speed-read-evidence';pkSyncShell('原文依据')}const i=v4ReadState.evidenceIndex,pages=[3,6,12,14,15,9],quotes=['围绕新一代信息技术、高端装备、新能源、生物医药等重点领域，培育具有国际竞争力的战略性新兴产业集群。','对符合条件的重大产业项目，建立市区联动的要素保障机制，及时协调解决项目推进中的重点问题。','XXX局负责统筹协调，各有关部门按职责推进，各区政府落实属地保障责任。','各牵头单位应建立年度任务台账，按季度更新项目进展和需协调事项。','每季度结束后十个工作日内报送任务进展，具体经办人员由各单位内部确定。','有关资金支持应符合专项资金管理规定，项目申报条件和程序由配套细则另行明确。'];document.getElementById('fusionLayerBody').innerHTML=`<div class="doc-reader-v4"><div class="doc-reader-toolbar"><button type="button" onclick="openReadResult('${v4ReadState.recordId}')">← 返回解读</button><b>第 ${pages[i]} 页</b><button type="button" onclick="toast('可通过双指缩放或输入页码跳转')">100%</button></div><div class="doc-page-v4"><h2>${v4ReadTitle(v4ReadState.recordId)}</h2><p>为深入贯彻有关工作部署，加快培育发展新动能，结合本市实际，现提出以下工作措施。</p><p>各有关单位应强化协同配合，完善工作机制，推动重点任务落实。</p><p><mark>${quotes[i]}</mark></p><p>各项任务应当按照职责分工和规定程序组织实施，加强过程管理、绩效评价和风险防控。</p><p>本措施自印发之日起实施，由有关部门负责解释。</p></div></div><div class="doc-evidence-nav"><button type="button" onclick="moveReadEvidence(-1)" ${i===0?'disabled':''}>‹ 上一处</button><span>依据 ${i+1} / 6</span><button type="button" onclick="moveReadEvidence(1)" ${i===5?'disabled':''}>下一处 ›</button></div>`;document.getElementById('fusionLayerBody').scrollTop=0}
+function v4RenderEvidence(){if(personalKnowledgeState.active){personalKnowledgeState.view='speed-read-evidence';pkSyncShell('原文依据')}const i=v4ReadState.evidenceIndex,pages=[3,6,12,14,15,9],quotes=['围绕新一代信息技术、高端装备、新能源、生物医药等重点领域，培育具有国际竞争力的战略性新兴产业集群。','对符合条件的重大产业项目，建立市区联动的要素保障机制，及时协调解决项目推进中的重点问题。','XXX局负责统筹协调，各有关部门按职责推进，各区政府落实属地保障责任。','各牵头单位应建立年度任务台账，按季度更新项目进展和需协调事项。','每季度结束后十个工作日内报送任务进展，具体经办人员由各单位内部确定。','有关资金支持应符合专项资金管理规定，项目申报条件和程序由配套细则另行明确。'];document.getElementById('fusionLayerBody').innerHTML=`<div class="doc-reader-v4"><div class="doc-reader-toolbar"><button type="button" onclick="openReadResult('${v4ReadState.recordId}',true)">← 返回解读</button><b>第 ${pages[i]} 页</b><button type="button" onclick="toast('可通过双指缩放或输入页码跳转')">100%</button></div><div class="doc-page-v4"><h2>${v4ReadTitle(v4ReadState.recordId)}</h2><p>为深入贯彻有关工作部署，加快培育发展新动能，结合本市实际，现提出以下工作措施。</p><p>各有关单位应强化协同配合，完善工作机制，推动重点任务落实。</p><p><mark>${quotes[i]}</mark></p><p>各项任务应当按照职责分工和规定程序组织实施，加强过程管理、绩效评价和风险防控。</p><p>本措施自印发之日起实施，由有关部门负责解释。</p></div></div><div class="doc-evidence-nav"><button type="button" onclick="moveReadEvidence(-1)" ${i===0?'disabled':''}>‹ 上一处</button><span>依据 ${i+1} / 6</span><button type="button" onclick="moveReadEvidence(1)" ${i===5?'disabled':''}>下一处 ›</button></div>`;document.getElementById('fusionLayerBody').scrollTop=0}
 function moveReadEvidence(delta){v4ReadState.evidenceIndex=Math.max(0,Math.min(5,v4ReadState.evidenceIndex+delta));v4RenderEvidence()}
 function askReadQuestion(){const q=document.getElementById('readQuestion')?.value.trim();if(!q){toast('请输入围绕当前材料的问题');return}document.getElementById('readAnswer').innerHTML=`<div class="read-answer">当前材料明确两类时间要求：一是各牵头单位按季度更新任务台账；二是每季度结束后10个工作日内报送进展。材料未明确具体经办人。<br><button class="evidence" onclick="openReadEvidence(4)">第15页 · 第1段 ›</button></div>`}
 /* ================= AI会议助手：APP直接录音，音频进入测试演示环境沙箱 ================= */
@@ -4247,7 +4285,7 @@ function v5Initialize(){
  document.title='移动办公 v5 · 演示环境';
  document.querySelector('.fusion-layer-head>button').setAttribute('aria-label','返回上一级');
  const previous=openFusionLayer;
- openFusionLayer=function(title,html,meta=''){personalKnowledgeState.active=false;document.getElementById('fusionLayer').classList.remove('pk-layer','document-processing','leave-application','doc-detail','doc-detail-v2','doc-action','doc-handle','doc-receipt','doc-reader','my-process-list','ui-v2','ui-v2-ice','ui-v2-focus','ui-v2-list','ui-v2-form','ui-v2-assets','ui-v2-contacts','ui-v2-dashboard','ui-v2-metric','ui-v2-review');previous(title,html,meta);const phone=document.getElementById('phone');phone.scrollTop=0;phone.scrollLeft=0;document.querySelector('.fusion-layer-head>button').setAttribute('onclick','v5Back()')};
+ openFusionLayer=function(title,html,meta=''){personalKnowledgeState.active=false;document.getElementById('fusionLayer').classList.remove('pk-layer','document-processing','leave-application','doc-detail','doc-detail-v2','doc-action','doc-handle','doc-receipt','doc-reader','my-process-list','ui-v2','ui-v2-ice','ui-v2-focus','ui-v2-list','ui-v2-form','ui-v2-assets','ui-v2-contacts','ui-v2-dashboard','ui-v2-metric','ui-v2-review');previous(title,html,meta);const phone=document.getElementById('phone');phone.scrollTop=0;phone.scrollLeft=0;const hBack=document.querySelector('.fusion-layer-head>button');if(hBack){hBack.setAttribute('onclick','v5Back()');hBack.setAttribute('aria-label','返回上一级')}};
 }
 function v5Remember(){
  if(!V5.route)return;
@@ -4262,6 +4300,7 @@ function v5Navigate(route,root=false){
 function v5Back(){
  if(V5.route&&V5.stack.length){V5.route=V5.stack.pop();v5Render();return}
  if(!V5.route&&typeof pkBack==='function'&&pkBack())return;
+ if(!V5.route&&typeof v5AssistantBack==='function'&&v5AssistantBack())return;
  V5.route=null;V5.stack=[];closeFusionLayer();
 }
 function v5Render(){
